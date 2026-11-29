@@ -107,14 +107,6 @@ void xpir_string_reserve(String* string, size_t capacity) {
     string->capacity = new_capacity;
 }
 
-void xpir_string_print(String* string) {
-    printf("%.*s", (int)string->len, string->buf);
-}
-
-void xpir_string_println(String* string) {
-    printf("%.*s\n", (int)string->len, string->buf);
-}
-
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {
@@ -158,14 +150,6 @@ bool xpir_str_is_empty(Str slice) {
 char xpir_str_at(Str slice, size_t i) {
     assert(i < slice.len);
     return slice.ptr[i];
-}
-
-void xpir_str_print(Str slice) {
-    printf("%.*s", (int)slice.len, slice.ptr);
-}
-
-void xpir_str_println(Str slice) {
-    printf("%.*s\n", (int)slice.len, slice.ptr);
 }
 
 char* xpir_str_to_cstr(Str slice) {
