@@ -9,6 +9,12 @@ String xpir_string_new(void) {
     return (String) { NULL, 0, 0 };
 }
 
+String xpir_string_with_capacity(size_t capacity) {
+    String string = xpir_string_new();
+    xpir_string_reserve(&string, capacity);
+    return string;
+}
+
 String xpir_string_from(Str slice) {
     size_t len = slice.len;
     char* buf = malloc(len);
@@ -42,6 +48,60 @@ void xpir_string_free(String* string) {
 
 void xpir_string_clear(String* string) {
     string->len = 0;
+}
+
+void xpir_string_push(String* string, Str tail) {
+    if (tail.len == 0) {
+        return;
+    }
+
+    xpir_string_reserve(string, string->len + tail.len);
+    memcpy(string->buf + string->len, tail.ptr, tail.len);
+    string->len += tail.len;
+}
+
+void xpir_string_push_char(String* string, char c) {
+    xpir_string_push(string, (Str) { &c, 1 });
+}
+
+void xpir_string_pushf(String* string, const char* fmt, ...) {
+    va_list args;
+    va_list args_copy;
+    va_start(args, fmt);
+    va_copy(args_copy, args);
+
+    int count = vsnprintf(NULL, 0, fmt, args);
+    va_end(args);
+
+    if (count < 0) {
+        va_end(args_copy);
+        abort();
+    }
+
+    size_t n = (size_t) count;
+    xpir_string_reserve(string, string->len + n + 1);
+    vsnprintf(string->buf + string->len, n + 1, fmt, args_copy);
+    string->len += n;
+    va_end(args_copy);
+}
+
+void xpir_string_reserve(String* string, size_t capacity) {
+    if (capacity <= string->capacity) {
+        return;
+    }
+
+    size_t new_capacity = string->capacity == 0 ? 16 : string->capacity;
+    while (new_capacity < capacity) {
+        new_capacity *= 2;
+    }
+
+    char* buf = realloc(string->buf, new_capacity);
+    if (buf == NULL) {
+        abort();
+    }
+
+    string->buf = buf;
+    string->capacity = new_capacity;
 }
 
 // ---------- Str ----------

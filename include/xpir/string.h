@@ -24,6 +24,9 @@ typedef struct {
 /// Creates an empty string. Allocates nothing.
 String xpir_string_new(void);
 
+/// Creates an empty string with room for at least `capacity` bytes.
+String xpir_string_with_capacity(size_t capacity);
+
 /// Copies the slice's bytes into a new string.
 /// The caller owns the result and must call xpir_string_free.
 String xpir_string_from(Str slice);
@@ -49,6 +52,11 @@ void xpir_string_push_char(String* string, char c);
 
 /// Appends printf-style formatted text. May reallocate (see xpir_string_push).
 void xpir_string_pushf(String* string, const char* fmt, ...);
+
+/// Ensures the string can hold at least `capacity` bytes without
+/// reallocating. May reallocate, which invalidates slices pointing into the string.
+/// Does nothing if the capacity is already large enough.
+void xpir_string_reserve(String* string, size_t capacity);
 
 // ---------- Str ----------
 
