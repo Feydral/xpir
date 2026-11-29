@@ -126,6 +126,22 @@ void xpir_string_truncate(String* string, size_t new_len) {
     string->len = new_len;
 }
 
+void xpir_string_remove(String* string, size_t start, size_t end) {
+    if (start >= string->len || start >= end) {
+        return;
+    }
+
+    if (end > string->len) {
+        end = string->len;
+    }
+
+    size_t removed = end - start;
+    size_t remaining = string->len - end;
+
+    memmove(string->buf + start, string->buf + end, remaining);
+    string->len -= removed;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {
