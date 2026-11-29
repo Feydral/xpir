@@ -74,3 +74,19 @@ Str xpir_str_slice(Str slice, size_t start, size_t end);
 
 /// Returns true if both slices have the same length and the same bytes.
 bool xpir_str_eq(Str a, Str b);
+
+/// Returns true if the length is 0.
+bool xpir_str_is_empty(Str slice);
+
+/// Returns the byte at `i`. `i` must be < `len` (asserts).
+char xpir_str_at(Str slice, size_t i);
+
+/// Prints the slice to stdout.
+void xpir_print(Str slice);
+
+/// Prints the slice to stdout followed by a newline.
+void xpir_println(Str slice);
+
+/// Returns a null-terminated copy.
+/// The caller must free() the result.
+char* xpir_str_to_cstr(Str slice);

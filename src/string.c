@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include <assert.h>
+#include <stdarg.h>
 
 #include "xpir/string.h"
 
@@ -138,4 +141,35 @@ bool xpir_str_eq(Str a, Str b) {
     }
 
     return true;
+}
+
+bool xpir_str_is_empty(Str slice) {
+    return slice.len == 0 ? true : false;
+}
+
+char xpir_str_at(Str slice, size_t i) {
+    assert(i < slice.len);
+    return slice.ptr[i];
+}
+
+void xpir_print(Str slice) {
+    printf("%.*s", (int)slice.len, slice.ptr);
+}
+
+void xpir_println(Str slice) {
+    printf("%.*s\n", (int)slice.len, slice.ptr);
+}
+
+char* xpir_str_to_cstr(Str slice) {
+    char* buf = malloc(slice.len + 1);
+    if (buf == NULL) {
+        abort();
+    }
+
+    if (slice.len > 0) {
+        memcpy(buf, slice.ptr, slice.len);
+    }
+
+    buf[slice.len] = '\0';
+    return buf;
 }
