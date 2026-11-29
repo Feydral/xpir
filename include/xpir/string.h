@@ -97,7 +97,7 @@ void xpir_str_println(Str slice);
 /// The caller must free() the result.
 char* xpir_str_to_cstr(Str slice);
 
-#ifndef XPIR_LONG_NAMES
+#ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
 #define string_with_capacity xpir_string_with_capacity
