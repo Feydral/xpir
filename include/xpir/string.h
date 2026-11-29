@@ -82,11 +82,36 @@ bool xpir_str_is_empty(Str slice);
 char xpir_str_at(Str slice, size_t i);
 
 /// Prints the slice to stdout.
-void xpir_print(Str slice);
+void xpir_str_print(Str slice);
 
 /// Prints the slice to stdout followed by a newline.
-void xpir_println(Str slice);
+void xpir_str_println(Str slice);
 
 /// Returns a null-terminated copy.
 /// The caller must free() the result.
 char* xpir_str_to_cstr(Str slice);
+
+#ifndef XPIR_LONG_NAMES
+// ---------- String ----------
+#define string_new xpir_string_new
+#define string_with_capacity xpir_string_with_capacity
+#define string_from xpir_string_from
+#define string_from_cstr xpir_string_from_cstr
+#define string_free xpir_string_free
+#define string_clear xpir_string_clear
+#define string_push xpir_string_push
+#define string_push_char xpir_string_push_char
+#define string_pushf xpir_string_pushf
+#define string_reserve xpir_string_reserve
+
+// ---------- Str ----------
+#define str_eq xpir_str_eq
+#define str_is_empty xpir_str_is_empty
+#define str_at xpir_str_at
+#define str_slice xpir_str_slice
+#define str_from_cstr xpir_str_from_cstr
+#define str_from_string xpir_str_from_string
+#define str_to_cstr xpir_str_to_cstr
+#define str_print xpir_str_print
+#define str_println xpir_str_println
+#endif
