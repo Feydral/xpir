@@ -3,6 +3,8 @@
 
 #include "xpir/string.h"
 
+// ---------- String ----------
+
 String xpir_string_new(void) {
     return (String) { NULL, 0, 0 };
 }
@@ -30,6 +32,19 @@ String xpir_string_from_cstr(const char* cstr) {
     memcpy(buf, cstr, len);
     return (String) { buf, len, len };
 }
+
+void xpir_string_free(String* string) {
+    free(string->buf);
+    string->buf = NULL;
+    string->len = 0;
+    string->capacity = 0;
+}
+
+void xpir_string_clear(String* string) {
+    string->len = 0;
+}
+
+// ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {
     return (Str) { cstr, strlen(cstr) };
