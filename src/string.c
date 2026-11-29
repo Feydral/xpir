@@ -107,6 +107,17 @@ void xpir_string_reserve(String* string, size_t capacity) {
     string->capacity = new_capacity;
 }
 
+String xpir_string_clone(const String* string) {
+    String clone = xpir_string_with_capacity(string->len);
+
+    if (string->len > 0) {
+        memcpy(clone.buf, string->buf, string->len);
+    }
+
+    clone.len = string->len;
+    return clone;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {

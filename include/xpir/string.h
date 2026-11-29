@@ -58,6 +58,10 @@ void xpir_string_pushf(String* string, const char* fmt, ...);
 /// Does nothing if the capacity is already large enough.
 void xpir_string_reserve(String* string, size_t capacity);
 
+/// Creates an independent copy of a string.
+/// The caller owns the result and must call xpir_string_free.
+String xpir_string_clone(const String* string);
+
 // ---------- Str ----------
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
@@ -97,6 +101,7 @@ char* xpir_str_to_cstr(Str slice);
 #define string_push_char xpir_string_push_char
 #define string_pushf xpir_string_pushf
 #define string_reserve xpir_string_reserve
+#define string_clone xpir_string_clone
 
 // ---------- Str ----------
 #define str_eq xpir_str_eq
