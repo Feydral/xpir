@@ -7,7 +7,7 @@ typedef struct {
 } String;
 
 typedef struct {
-    char* ptr;
+    const char* ptr;
     size_t len;
 } Str;
 
