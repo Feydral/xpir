@@ -118,6 +118,14 @@ String xpir_string_clone(const String* string) {
     return clone;
 }
 
+void xpir_string_truncate(String* string, size_t new_len) {
+    if (new_len >= string->len) {
+        return;
+    }
+
+    string->len = new_len;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {

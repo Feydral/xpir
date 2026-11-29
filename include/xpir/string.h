@@ -62,6 +62,10 @@ void xpir_string_reserve(String* string, size_t capacity);
 /// The caller owns the result and must call xpir_string_free.
 String xpir_string_clone(const String* string);
 
+/// Shortens the string to `new_len`. Does nothing if it is already shorter.
+/// Keeps the allocated memory.
+void xpir_string_truncate(String* string, size_t new_len);
+
 // ---------- Str ----------
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
@@ -102,6 +106,7 @@ char* xpir_str_to_cstr(Str slice);
 #define string_pushf xpir_string_pushf
 #define string_reserve xpir_string_reserve
 #define string_clone xpir_string_clone
+#define string_truncate xpir_string_truncate
 
 // ---------- Str ----------
 #define str_eq xpir_str_eq
