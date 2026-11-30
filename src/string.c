@@ -7,10 +7,25 @@
 #include <float.h>
 #include <limits.h>
 #include <stdint.h>
-#include <ctype.h>
 
 #include "xpir/string.h"
 
+static void* checked_realloc(void* p, size_t size) {
+    void* result = realloc(p, size);
+    if (result == NULL) {
+        abort();
+    }
+    return result;
+}
+
+static void set_capacity(String* string, size_t capacity) {
+    string->buf = checked_realloc(string->buf, capacity);
+    string->capacity = capacity;
+}
+
+static bool is_space(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+}
 
 // ---------- String ----------
 
@@ -25,34 +40,24 @@ String xpir_string_with_capacity(size_t capacity) {
 }
 
 String xpir_string_from(Str slice) {
-    size_t len = slice.len;
-    char* buf = malloc(len);
-
-    if (buf == NULL) {
-        abort();
+    String string = xpir_string_new();
+    if (slice.len == 0) {
+        return string;
     }
-    
-    memcpy(buf, slice.ptr, len);
-    return (String) { buf, len, len };
+
+    set_capacity(&string, slice.len);
+    memcpy(string.buf, slice.ptr, slice.len);
+    string.len = slice.len;
+    return string;
 }
 
 String xpir_string_from_cstr(const char* cstr) {
-    size_t len = strlen(cstr);
-    char* buf = malloc(len);
-
-    if (buf == NULL) {
-        abort();
-    }
-    
-    memcpy(buf, cstr, len);
-    return (String) { buf, len, len };
+    return xpir_string_from(xpir_str_from_cstr(cstr));
 }
 
 void xpir_string_free(String* string) {
     free(string->buf);
-    string->buf = NULL;
-    string->len = 0;
-    string->capacity = 0;
+    *string = xpir_string_new();
 }
 
 void xpir_string_clear(String* string) {
@@ -101,27 +106,18 @@ void xpir_string_reserve(String* string, size_t capacity) {
 
     size_t new_capacity = string->capacity == 0 ? 16 : string->capacity;
     while (new_capacity < capacity) {
+        if (new_capacity > SIZE_MAX / 2) {
+            new_capacity = capacity;
+            break;
+        }
         new_capacity *= 2;
     }
 
-    char* buf = realloc(string->buf, new_capacity);
-    if (buf == NULL) {
-        abort();
-    }
-
-    string->buf = buf;
-    string->capacity = new_capacity;
+    set_capacity(string, new_capacity);
 }
 
 String xpir_string_clone(const String* string) {
-    String clone = xpir_string_with_capacity(string->len);
-
-    if (string->len > 0) {
-        memcpy(clone.buf, string->buf, string->len);
-    }
-
-    clone.len = string->len;
-    return clone;
+    return xpir_string_from(xpir_str_from_string(string));
 }
 
 void xpir_string_truncate(String* string, size_t new_len) {
@@ -229,11 +225,7 @@ char xpir_str_at(Str slice, size_t i) {
 }
 
 char* xpir_str_to_cstr(Str slice) {
-    char* buf = malloc(slice.len + 1);
-    if (buf == NULL) {
-        abort();
-    }
-
+    char* buf = checked_realloc(NULL, slice.len + 1);
     if (slice.len > 0) {
         memcpy(buf, slice.ptr, slice.len);
     }
@@ -243,15 +235,15 @@ char* xpir_str_to_cstr(Str slice) {
 }
 
 Str xpir_str_chop_left(Str* slice, size_t n) {
-    Str head = xpir_str_slice(*slice, 0, n);
-    *slice = xpir_str_slice(*slice, n, slice->len);
+    Str head = xpir_str_take(*slice, n);
+    *slice = xpir_str_skip(*slice, n);
     return head;
 }
 
 Str xpir_str_chop_right(Str* slice, size_t n) {
-    size_t cut = n > slice->len ? slice->len : n;
-    Str tail = xpir_str_slice(*slice, slice->len - cut, slice->len);
-    *slice = xpir_str_slice(*slice, 0, slice->len - cut);
+    size_t keep = n > slice->len ? 0 : slice->len - n;
+    Str tail = xpir_str_skip(*slice, keep);
+    *slice = xpir_str_take(*slice, keep);
     return tail;
 }
 
@@ -261,8 +253,8 @@ Str xpir_str_chop_by_char(Str* slice, char delimiter) {
         return xpir_str_chop_left(slice, slice->len);
     }
 
-    Str head = xpir_str_slice(*slice, 0, index);
-    *slice = xpir_str_slice(*slice, index + 1, slice->len);
+    Str head = xpir_str_chop_left(slice, index);
+    xpir_str_chop_left(slice, 1);
     return head;
 }
 
@@ -284,19 +276,15 @@ bool xpir_str_chop_prefix(Str* slice, Str prefix) {
 }
 
 Str xpir_str_trim_left(Str slice) {
-    size_t start = 0;
-    while (start < slice.len && isspace((unsigned char) slice.ptr[start])) {
-        start++;
-    }
-    return xpir_str_slice(slice, start, slice.len);
+    xpir_str_chop_while(&slice, is_space);
+    return slice;
 }
 
 Str xpir_str_trim_right(Str slice) {
-    size_t end = slice.len;
-    while (end > 0 && isspace((unsigned char) slice.ptr[end - 1])) {
-        end--;
+    while (slice.len > 0 && is_space(slice.ptr[slice.len - 1])) {
+        slice.len--;
     }
-    return xpir_str_slice(slice, 0, end);
+    return slice;
 }
 
 Str xpir_str_trim(Str slice) {
@@ -318,28 +306,11 @@ Str xpir_str_trim_char(Str slice, char c) {
 }
 
 Str xpir_str_strip_prefix(Str slice, Str prefix) {
-    if (prefix.len > slice.len) {
-        return slice;
-    }
-
-    if (xpir_str_eq(xpir_str_slice(slice, 0, prefix.len), prefix)) {
-        return xpir_str_slice(slice, prefix.len, slice.len);
-    }
-
-    return slice;
+    return xpir_str_starts_with(slice, prefix) ? xpir_str_skip(slice, prefix.len) : slice;
 }
 
 Str xpir_str_strip_suffix(Str slice, Str suffix) {
-    if (suffix.len > slice.len) {
-        return slice;
-    }
-
-    size_t start = slice.len - suffix.len;
-    if (xpir_str_eq(xpir_str_slice(slice, start, slice.len), suffix)) {
-        return xpir_str_slice(slice, 0, start);
-    }
-
-    return slice;
+    return xpir_str_ends_with(slice, suffix) ? xpir_str_take(slice, slice.len - suffix.len) : slice;
 }
 
 Str xpir_str_take(Str slice, size_t n) {
@@ -362,19 +333,14 @@ bool xpir_str_split_once(Str slice, char delimiter, Str* before, Str* after) {
 }
 
 bool xpir_str_starts_with(Str slice, Str prefix) {
-    if (prefix.len > slice.len) {
-        return false;
-    }
-
-    return xpir_str_eq(xpir_str_slice(slice, 0, prefix.len), prefix);
+    return xpir_str_eq(xpir_str_take(slice, prefix.len), prefix);
 }
 
 bool xpir_str_ends_with(Str slice, Str suffix) {
     if (suffix.len > slice.len) {
         return false;
     }
-
-    return xpir_str_eq(xpir_str_slice(slice, slice.len - suffix.len, slice.len), suffix);
+    return xpir_str_eq(xpir_str_skip(slice, slice.len - suffix.len), suffix);
 }
 
 bool xpir_str_eq_cstr(Str slice, const char* cstr) {
