@@ -167,6 +167,34 @@ bool xpir_str_starts_with(Str slice, Str prefix);
 /// Returns true if `slice` ends with `suffix`.
 bool xpir_str_ends_with(Str slice, Str suffix);
 
+/// Returns true if `slice` equals the C string `cstr` (without its '\0').
+bool xpir_str_eq_cstr(Str slice, const char* cstr);
+
+/// Finds the first `needle`. Writes the index to `out_index` (may be NULL).
+/// An empty needle is found at index 0.
+bool xpir_str_find(Str slice, Str needle, size_t* out_index);
+
+/// Finds the first byte `c`. Writes the index to `out_index` (may be NULL).
+bool xpir_str_find_char(Str slice, char c, size_t* out_index);
+
+/// Finds the last byte `c`. Writes the index to `out_index` (may be NULL).
+bool xpir_str_rfind_char(Str slice, char c, size_t* out_index);
+
+/// Returns true if `needle` occurs in `slice`.
+bool xpir_str_contains(Str slice, Str needle);
+
+/// Counts the occurrences of the byte `c`.
+size_t xpir_str_count_char(Str slice, char c);
+
+/// Returns true if every byte satisfies `pred`. True for an empty slice.
+bool xpir_str_all(Str slice, XpirCharPredicate pred);
+
+/// Returns true if at least one byte satisfies `pred`.
+bool xpir_str_any(Str slice, XpirCharPredicate pred);
+
+/// Compares bytes like memcmp: <0, 0 or >0. A shorter prefix sorts first.
+int xpir_str_cmp(Str a, Str b);
+
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
@@ -210,4 +238,13 @@ bool xpir_str_ends_with(Str slice, Str suffix);
 #define str_split_once xpir_str_split_once
 #define str_starts_with xpir_str_starts_with
 #define str_ends_with xpir_str_ends_with
+#define str_eq_cstr xpir_str_eq_cstr
+#define str_find xpir_str_find
+#define str_find_char xpir_str_find_char
+#define str_rfind_char xpir_str_rfind_char
+#define str_contains xpir_str_contains
+#define str_count_char xpir_str_count_char
+#define str_all xpir_str_all
+#define str_any xpir_str_any
+#define str_cmp xpir_str_cmp
 #endif

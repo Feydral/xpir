@@ -370,3 +370,97 @@ bool xpir_str_ends_with(Str slice, Str suffix) {
 
     return xpir_str_eq(xpir_str_slice(slice, slice.len - suffix.len, slice.len), suffix);
 }
+
+bool xpir_str_eq_cstr(Str slice, const char* cstr) {
+    return xpir_str_eq(slice, xpir_str_from_cstr(cstr));
+}
+
+bool xpir_str_find(Str slice, Str needle, size_t* out_index) {
+    if (needle.len > slice.len) {
+        return false;
+    }
+
+    for (size_t i = 0; i + needle.len <= slice.len; i++) {
+        if (xpir_str_eq(xpir_str_slice(slice, i, i + needle.len), needle)) {
+            if (out_index != NULL) {
+                *out_index = i;
+            }
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool xpir_str_find_char(Str slice, char c, size_t* out_index) {
+    for (size_t i = 0; i < slice.len; i++) {
+        if (slice.ptr[i] == c) {
+            if (out_index != NULL) {
+                *out_index = i;
+            }
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool xpir_str_rfind_char(Str slice, char c, size_t* out_index) {
+    for (size_t i = slice.len; i > 0; i--) {
+        if (slice.ptr[i - 1] == c) {
+            if (out_index != NULL) {
+                *out_index = i - 1;
+            }
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool xpir_str_contains(Str slice, Str needle) {
+    return xpir_str_find(slice, needle, NULL);
+}
+
+size_t xpir_str_count_char(Str slice, char c) {
+    size_t count = 0;
+    for (size_t i = 0; i < slice.len; i++) {
+        if (slice.ptr[i] == c) {
+            count++;
+        }
+    }
+    return count;
+}
+
+bool xpir_str_all(Str slice, XpirCharPredicate pred) {
+    for (size_t i = 0; i < slice.len; i++) {
+        if (!pred(slice.ptr[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool xpir_str_any(Str slice, XpirCharPredicate pred) {
+    for (size_t i = 0; i < slice.len; i++) {
+        if (pred(slice.ptr[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int xpir_str_cmp(Str a, Str b) {
+    size_t min = a.len < b.len ? a.len : b.len;
+
+    for (size_t i = 0; i < min; i++) {
+        unsigned char x = (unsigned char) a.ptr[i];
+        unsigned char y = (unsigned char) b.ptr[i];
+        if (x != y) {
+            return x < y ? -1 : 1;
+        }
+    }
+
+    if (a.len == b.len) return 0;
+    return a.len < b.len ? -1 : 1;
+}
