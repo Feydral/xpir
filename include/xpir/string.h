@@ -77,6 +77,10 @@ void xpir_string_insert(String* string, size_t idx, Str text);
 /// Returns false if the string is empty.
 bool xpir_string_pop(String* string, char* out);
 
+/// Moves the contents out and leaves `string` empty.
+/// The caller owns the result and must call xpir_string_free.
+String xpir_string_take(String* string);
+
 // ---------- Str ----------
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
@@ -121,6 +125,7 @@ char* xpir_str_to_cstr(Str slice);
 #define string_remove xpir_string_remove
 #define string_insert xpir_string_insert
 #define string_pop xpir_string_pop
+#define string_take xpir_string_take
 
 // ---------- Str ----------
 #define str_eq xpir_str_eq

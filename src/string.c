@@ -171,6 +171,12 @@ bool xpir_string_pop(String* string, char* out) {
     return true;
 }
 
+String xpir_string_take(String* string) {
+    String taken = *string;
+    *string = xpir_string_new();
+    return taken;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {
