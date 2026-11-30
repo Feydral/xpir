@@ -7,6 +7,7 @@
 #include <float.h>
 #include <limits.h>
 #include <stdint.h>
+#include <ctype.h>
 
 #include "xpir/string.h"
 
