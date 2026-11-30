@@ -276,3 +276,37 @@ bool xpir_str_chop_prefix(Str* slice, Str prefix) {
     xpir_str_chop_left(slice, prefix.len);
     return true;
 }
+
+Str xpir_str_trim_left(Str slice) {
+    size_t start = 0;
+    while (start < slice.len && isspace((unsigned char) slice.ptr[start])) {
+        start++;
+    }
+    return xpir_str_slice(slice, start, slice.len);
+}
+
+Str xpir_str_trim_right(Str slice) {
+    size_t end = slice.len;
+    while (end > 0 && isspace((unsigned char) slice.ptr[end - 1])) {
+        end--;
+    }
+    return xpir_str_slice(slice, 0, end);
+}
+
+Str xpir_str_trim(Str slice) {
+    return xpir_str_trim_right(xpir_str_trim_left(slice));
+}
+
+Str xpir_str_trim_char(Str slice, char c) {
+    size_t start = 0;
+    size_t end = slice.len;
+
+    while (start < end && slice.ptr[start] == c) {
+        start++;
+    }
+    while (end > start && slice.ptr[end - 1] == c) {
+        end--;
+    }
+
+    return xpir_str_slice(slice, start, end);
+}

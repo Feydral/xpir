@@ -19,6 +19,9 @@ typedef struct {
     size_t len;
 } Str;
 
+/// Predicate on a single byte, used by the *_while functions.
+typedef bool (*XpirCharPredicate)(char c);
+
 // ---------- String ----------
 
 /// Creates an empty string. Allocates nothing.
@@ -121,8 +124,6 @@ Str xpir_str_chop_right(Str* slice, size_t n);
 /// and leaves it empty.
 Str xpir_str_chop_by_char(Str* slice, char delimiter);
 
-typedef bool (*XpirCharPredicate)(char c);
-
 /// Removes the longest prefix whose bytes all satisfy `pred` and returns it.
 /// The result may be empty.
 Str xpir_str_chop_while(Str* slice, XpirCharPredicate pred);
@@ -130,6 +131,18 @@ Str xpir_str_chop_while(Str* slice, XpirCharPredicate pred);
 /// If `*slice` starts with `prefix`, removes it and returns true.
 /// Otherwise returns false and leaves `*slice` unchanged.
 bool xpir_str_chop_prefix(Str* slice, Str prefix);
+
+/// Removes leading ASCII whitespace.
+Str xpir_str_trim_left(Str slice);
+
+/// Removes trailing ASCII whitespace.
+Str xpir_str_trim_right(Str slice);
+
+/// Removes leading and trailing ASCII whitespace.
+Str xpir_str_trim(Str slice);
+
+/// Removes leading and trailing occurrences of the byte `c`.
+Str xpir_str_trim_char(Str slice, char c);
 
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
@@ -163,4 +176,8 @@ bool xpir_str_chop_prefix(Str* slice, Str prefix);
 #define str_chop_by_char xpir_str_chop_by_char
 #define str_chop_while xpir_str_chop_while
 #define str_chop_prefix xpir_str_chop_prefix
+#define str_trim_left xpir_str_trim_left
+#define str_trim_right xpir_str_trim_right
+#define str_trim xpir_str_trim
+#define str_trim_char xpir_str_trim_char
 #endif
