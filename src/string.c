@@ -159,6 +159,18 @@ void xpir_string_insert(String* string, size_t idx, Str text) {
     string->len += text.len;
 }
 
+bool xpir_string_pop(String* string, char* out) {
+    if (string->len == 0) {
+        return false;
+    }
+
+    string->len--;
+    if (out != NULL) {
+        *out = string->buf[string->len];
+    }
+    return true;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {

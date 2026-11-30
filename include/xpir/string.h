@@ -73,6 +73,10 @@ void xpir_string_remove(String* string, size_t start, size_t end);
 /// `text` must NOT point into the same string.
 void xpir_string_insert(String* string, size_t idx, Str text);
 
+/// Removes the last byte and writes it to `out` (may be NULL).
+/// Returns false if the string is empty.
+bool xpir_string_pop(String* string, char* out);
+
 // ---------- Str ----------
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
@@ -116,6 +120,7 @@ char* xpir_str_to_cstr(Str slice);
 #define string_truncate xpir_string_truncate
 #define string_remove xpir_string_remove
 #define string_insert xpir_string_insert
+#define string_pop xpir_string_pop
 
 // ---------- Str ----------
 #define str_eq xpir_str_eq
