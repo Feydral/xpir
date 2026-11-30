@@ -3,8 +3,13 @@
 #include <stdio.h>
 #include <assert.h>
 #include <stdarg.h>
+#include <errno.h>
+#include <float.h>
+#include <limits.h>
+#include <stdint.h>
 
 #include "xpir/string.h"
+
 
 // ---------- String ----------
 
@@ -463,4 +468,155 @@ int xpir_str_cmp(Str a, Str b) {
 
     if (a.len == b.len) return 0;
     return a.len < b.len ? -1 : 1;
+}
+
+static bool parse_magnitude(Str slice, size_t start, unsigned long long limit, unsigned long long* out) {
+    if (start >= slice.len) {
+        return false;
+    }
+
+    unsigned long long value = 0;
+    for (size_t i = start; i < slice.len; i++) {
+        char c = slice.ptr[i];
+        if (c < '0' || c > '9') {
+            return false;
+        }
+
+        unsigned long long digit = (unsigned long long) (c - '0');
+        if (value > (limit - digit) / 10) {
+            return false;
+        }
+
+        value = value * 10 + digit;
+    }
+
+    *out = value;
+    return true;
+}
+
+bool xpir_str_to_llong(Str slice, long long* out) {
+    bool negative = false;
+    size_t start = 0;
+
+    if (slice.len > 0 && (slice.ptr[0] == '-' || slice.ptr[0] == '+')) {
+        negative = slice.ptr[0] == '-';
+        start = 1;
+    }
+
+    unsigned long long min_magnitude = (unsigned long long) LLONG_MAX + 1;
+    unsigned long long limit = negative ? min_magnitude : (unsigned long long) LLONG_MAX;
+    unsigned long long magnitude;
+
+    if (!parse_magnitude(slice, start, limit, &magnitude)) {
+        return false;
+    }
+
+    if (negative) {
+        *out = (magnitude == min_magnitude) ? LLONG_MIN : -(long long) magnitude;
+    } else {
+        *out = (long long) magnitude;
+    }
+
+    return true;
+}
+
+bool xpir_str_to_ullong(Str slice, unsigned long long* out) {
+    return parse_magnitude(slice, 0, ULLONG_MAX, out);
+}
+
+bool xpir_str_to_int(Str slice, int* out) {
+    long long value;
+    if (!xpir_str_to_llong(slice, &value)) {
+        return false;
+    }
+    if (value < INT_MIN || value > INT_MAX) {
+        return false;
+    }
+
+    *out = (int) value;
+    return true;
+}
+
+bool xpir_str_to_uint(Str slice, unsigned int* out) {
+    unsigned long long value;
+    if (!xpir_str_to_ullong(slice, &value)) {
+        return false;
+    }
+    if (value > UINT_MAX) {
+        return false;
+    }
+
+    *out = (unsigned int) value;
+    return true;
+}
+
+bool xpir_str_to_size(Str slice, size_t* out) {
+    unsigned long long value;
+    if (!xpir_str_to_ullong(slice, &value)) {
+        return false;
+    }
+    if (value > SIZE_MAX) {
+        return false;
+    }
+
+    *out = (size_t) value;
+    return true;
+}
+
+bool xpir_str_to_double(Str slice, double* out) {
+    char buf[64];
+    if (slice.len == 0 || slice.len >= sizeof buf) {
+        return false;
+    }
+
+    for (size_t i = 0; i < slice.len; i++) {
+        char c = slice.ptr[i];
+        bool allowed = (c >= '0' && c <= '9') || c == '+' || c == '-' ||
+                       c == '.' || c == 'e' || c == 'E';
+        if (!allowed) {
+            return false;
+        }
+    }
+
+    memcpy(buf, slice.ptr, slice.len);
+    buf[slice.len] = '\0';
+
+    errno = 0;
+    char* end;
+    double value = strtod(buf, &end);
+
+    if (end != buf + slice.len) {
+        return false;
+    }
+    if (errno == ERANGE) {
+        return false;
+    }
+
+    *out = value;
+    return true;
+}
+
+bool xpir_str_to_float(Str slice, float* out) {
+    double value;
+    if (!xpir_str_to_double(slice, &value)) {
+        return false;
+    }
+    if (value > FLT_MAX || value < -FLT_MAX) {
+        return false;
+    }
+
+    *out = (float) value;
+    return true;
+}
+
+bool xpir_str_to_bool(Str slice, bool* out) {
+    if (xpir_str_eq_cstr(slice, "true")) {
+        *out = true;
+        return true;
+    }
+    if (xpir_str_eq_cstr(slice, "false")) {
+        *out = false;
+        return true;
+    }
+    return false;
 }

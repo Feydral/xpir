@@ -195,6 +195,35 @@ bool xpir_str_any(Str slice, XpirCharPredicate pred);
 /// Compares bytes like memcmp: <0, 0 or >0. A shorter prefix sorts first.
 int xpir_str_cmp(Str a, Str b);
 
+/// Parses a decimal integer with optional '+' or '-' sign. The whole slice
+/// must match (no spaces, call trim first). Returns false on bad input or
+/// overflow; `out` is then untouched.
+bool xpir_str_to_llong(Str slice, long long* out);
+
+/// Like to_llong, but unsigned. No sign allowed.
+bool xpir_str_to_ullong(Str slice, unsigned long long* out);
+
+/// Like to_llong, but fails if the value does not fit into an int.
+bool xpir_str_to_int(Str slice, int* out);
+
+/// Like to_ullong, but fails if the value does not fit into an unsigned int.
+bool xpir_str_to_uint(Str slice, unsigned int* out);
+
+/// Like to_ullong, but fails if the value does not fit into a size_t.
+bool xpir_str_to_size(Str slice, size_t* out);
+
+/// Parses a decimal floating point number such as "3.14", "-2", "1e5".
+/// The whole slice must match. "inf", "nan", hex floats and leading spaces
+/// are rejected. Returns false on bad input, overflow or more than 63 bytes;
+/// `out` is then untouched.
+bool xpir_str_to_double(Str slice, double* out);
+
+/// Like to_double, but fails if the value does not fit into a float.
+bool xpir_str_to_float(Str slice, float* out);
+
+/// Parses exactly "true" or "false". Returns false on anything else.
+bool xpir_str_to_bool(Str slice, bool* out);
+
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
@@ -247,4 +276,12 @@ int xpir_str_cmp(Str a, Str b);
 #define str_all xpir_str_all
 #define str_any xpir_str_any
 #define str_cmp xpir_str_cmp
+#define str_to_llong xpir_str_to_llong
+#define str_to_ullong xpir_str_to_ullong
+#define str_to_int xpir_str_to_int
+#define str_to_uint xpir_str_to_uint
+#define str_to_size xpir_str_to_size
+#define str_to_float xpir_str_to_float
+#define str_to_double xpir_str_to_double
+#define str_to_bool xpir_str_to_bool
 #endif
