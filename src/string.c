@@ -310,3 +310,28 @@ Str xpir_str_trim_char(Str slice, char c) {
 
     return xpir_str_slice(slice, start, end);
 }
+
+Str xpir_str_strip_prefix(Str slice, Str prefix) {
+    if (prefix.len > slice.len) {
+        return slice;
+    }
+
+    if (xpir_str_eq(xpir_str_slice(slice, 0, prefix.len), prefix)) {
+        return xpir_str_slice(slice, prefix.len, slice.len);
+    }
+
+    return slice;
+}
+
+Str xpir_str_strip_suffix(Str slice, Str suffix) {
+    if (suffix.len > slice.len) {
+        return slice;
+    }
+
+    size_t start = slice.len - suffix.len;
+    if (xpir_str_eq(xpir_str_slice(slice, start, slice.len), suffix)) {
+        return xpir_str_slice(slice, 0, start);
+    }
+
+    return slice;
+}

@@ -144,6 +144,12 @@ Str xpir_str_trim(Str slice);
 /// Removes leading and trailing occurrences of the byte `c`.
 Str xpir_str_trim_char(Str slice, char c);
 
+/// Removes `prefix` if present, otherwise returns `slice` unchanged.
+Str xpir_str_strip_prefix(Str slice, Str prefix);
+
+/// Removes `suffix` if present, otherwise returns `slice` unchanged.
+Str xpir_str_strip_suffix(Str slice, Str suffix);
+
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
@@ -180,4 +186,6 @@ Str xpir_str_trim_char(Str slice, char c);
 #define str_trim_right xpir_str_trim_right
 #define str_trim xpir_str_trim
 #define str_trim_char xpir_str_trim_char
+#define str_strip_prefix xpir_str_strip_prefix
+#define str_strip_suffix xpir_str_strip_suffix
 #endif
