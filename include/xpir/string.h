@@ -108,6 +108,29 @@ char xpir_str_at(Str slice, size_t i);
 /// The caller must free() the result.
 char* xpir_str_to_cstr(Str slice);
 
+/// Removes the first `n` bytes from `*slice` and returns them.
+/// If `n` is larger than the length, everything is removed.
+Str xpir_str_chop_left(Str* slice, size_t n);
+
+/// Removes the last `n` bytes from `*slice` and returns them.
+/// If `n` is larger than the length, everything is removed.
+Str xpir_str_chop_right(Str* slice, size_t n);
+
+/// Returns everything before the first `delimiter` and removes it, together
+/// with the delimiter, from `*slice`. If not found, returns all of `*slice`
+/// and leaves it empty.
+Str xpir_str_chop_by_char(Str* slice, char delimiter);
+
+typedef bool (*XpirCharPredicate)(char c);
+
+/// Removes the longest prefix whose bytes all satisfy `pred` and returns it.
+/// The result may be empty.
+Str xpir_str_chop_while(Str* slice, XpirCharPredicate pred);
+
+/// If `*slice` starts with `prefix`, removes it and returns true.
+/// Otherwise returns false and leaves `*slice` unchanged.
+bool xpir_str_chop_prefix(Str* slice, Str prefix);
+
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
@@ -135,4 +158,9 @@ char* xpir_str_to_cstr(Str slice);
 #define str_from_cstr xpir_str_from_cstr
 #define str_from_string xpir_str_from_string
 #define str_to_cstr xpir_str_to_cstr
+#define str_chop_left xpir_str_chop_left
+#define str_chop_right xpir_str_chop_right
+#define str_chop_by_char xpir_str_chop_by_char
+#define str_chop_while xpir_str_chop_while
+#define str_chop_prefix xpir_str_chop_prefix
 #endif

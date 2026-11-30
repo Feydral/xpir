@@ -235,3 +235,44 @@ char* xpir_str_to_cstr(Str slice) {
     buf[slice.len] = '\0';
     return buf;
 }
+
+Str xpir_str_chop_left(Str* slice, size_t n) {
+    Str head = xpir_str_slice(*slice, 0, n);
+    *slice = xpir_str_slice(*slice, n, slice->len);
+    return head;
+}
+
+Str xpir_str_chop_right(Str* slice, size_t n) {
+    size_t cut = n > slice->len ? slice->len : n;
+    Str tail = xpir_str_slice(*slice, slice->len - cut, slice->len);
+    *slice = xpir_str_slice(*slice, 0, slice->len - cut);
+    return tail;
+}
+
+Str xpir_str_chop_by_char(Str* slice, char delimiter) {
+    size_t index;
+    if (!xpir_str_find_char(*slice, delimiter, &index)) {
+        return xpir_str_chop_left(slice, slice->len);
+    }
+
+    Str head = xpir_str_slice(*slice, 0, index);
+    *slice = xpir_str_slice(*slice, index + 1, slice->len);
+    return head;
+}
+
+Str xpir_str_chop_while(Str* slice, XpirCharPredicate pred) {
+    size_t i = 0;
+    while (i < slice->len && pred(slice->ptr[i])) {
+        i++;
+    }
+    return xpir_str_chop_left(slice, i);
+}
+
+bool xpir_str_chop_prefix(Str* slice, Str prefix) {
+    if (!xpir_str_starts_with(*slice, prefix)) {
+        return false;
+    }
+
+    xpir_str_chop_left(slice, prefix.len);
+    return true;
+}
