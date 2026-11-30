@@ -142,6 +142,23 @@ void xpir_string_remove(String* string, size_t start, size_t end) {
     string->len -= removed;
 }
 
+void xpir_string_insert(String* string, size_t idx, Str text) {
+    if (text.len == 0) {
+        return;
+    }
+
+    if (idx > string->len) {
+        idx = string->len;
+    }
+
+    xpir_string_reserve(string, string->len + text.len);
+
+    memmove(string->buf + idx + text.len, string->buf + idx, string->len - idx);
+    memcpy(string->buf + idx, text.ptr, text.len);
+
+    string->len += text.len;
+}
+
 // ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {

@@ -69,6 +69,10 @@ void xpir_string_truncate(String* string, size_t new_len);
 /// Removes the range [start, end). Out-of-range values are clamped.
 void xpir_string_remove(String* string, size_t start, size_t end);
 
+/// Inserts `text` at index `idx` (clamped to `len`).
+/// `text` must NOT point into the same string.
+void xpir_string_insert(String* string, size_t idx, Str text);
+
 // ---------- Str ----------
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
@@ -111,6 +115,7 @@ char* xpir_str_to_cstr(Str slice);
 #define string_clone xpir_string_clone
 #define string_truncate xpir_string_truncate
 #define string_remove xpir_string_remove
+#define string_insert xpir_string_insert
 
 // ---------- Str ----------
 #define str_eq xpir_str_eq
