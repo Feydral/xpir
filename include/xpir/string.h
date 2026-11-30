@@ -150,6 +150,23 @@ Str xpir_str_strip_prefix(Str slice, Str prefix);
 /// Removes `suffix` if present, otherwise returns `slice` unchanged.
 Str xpir_str_strip_suffix(Str slice, Str suffix);
 
+/// Returns the first `n` bytes (or all, if shorter).
+Str xpir_str_take(Str slice, size_t n);
+
+/// Returns the slice without its first `n` bytes.
+Str xpir_str_skip(Str slice, size_t n);
+
+/// Splits at the first `delimiter` (dropped). On success returns true and
+/// sets `before` and `after`. Returns false if not found; outputs are then
+/// untouched.
+bool xpir_str_split_once(Str slice, char delimiter, Str* before, Str* after);
+
+/// Returns true if `slice` begins with `prefix`.
+bool xpir_str_starts_with(Str slice, Str prefix);
+
+/// Returns true if `slice` ends with `suffix`.
+bool xpir_str_ends_with(Str slice, Str suffix);
+
 #ifndef XPIR_FULL_NAMES
 // ---------- String ----------
 #define string_new xpir_string_new
@@ -188,4 +205,9 @@ Str xpir_str_strip_suffix(Str slice, Str suffix);
 #define str_trim_char xpir_str_trim_char
 #define str_strip_prefix xpir_str_strip_prefix
 #define str_strip_suffix xpir_str_strip_suffix
+#define str_take xpir_str_take
+#define str_skip xpir_str_skip
+#define str_split_once xpir_str_split_once
+#define str_starts_with xpir_str_starts_with
+#define str_ends_with xpir_str_ends_with
 #endif
