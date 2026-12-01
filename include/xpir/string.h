@@ -224,7 +224,7 @@ bool xpir_str_to_float(Str slice, float* out);
 /// Parses exactly "true" or "false". Returns false on anything else.
 bool xpir_str_to_bool(Str slice, bool* out);
 
-#ifndef XPIR_FULL_NAMES
+#ifdef XPIR_STRIP_PREFIXES
 // ---------- String ----------
 #define string_new xpir_string_new
 #define string_with_capacity xpir_string_with_capacity

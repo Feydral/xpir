@@ -1,3 +1,4 @@
+#define XPIR_STRIP_PREFIXES
 #include "xpir/print.h"
 #include "xpir/string.h"
 
