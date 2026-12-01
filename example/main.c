@@ -1,6 +1,7 @@
 #define XPIR_STRIP_PREFIXES
 #include "xpir/print.h"
 #include "xpir/string.h"
+#include "xpir/vec.h"
 
 int main(void) {
     String name = string_from_cstr("Feather");
@@ -13,5 +14,19 @@ int main(void) {
     println("Braces: {{}} and a char: {}", (char)'x');
 
     string_free(&name);
+
+    VEC(int) numbers = VEC_INIT();
+
+    VEC_PUSH(&numbers, 1);
+    VEC_PUSH(&numbers, 2);
+    VEC_PUSH(&numbers, 3);
+    VEC_PUSH(&numbers, 11);
+    VEC_PUSH(&numbers, 12);
+    VEC_PUSH(&numbers, 13);
+
+    VEC_FOREACH(number, &numbers) {
+        println("{}", *number);
+    }
+
     return 0;
 }

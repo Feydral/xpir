@@ -19,6 +19,8 @@
     (v)->len++; \
 } while (0)
 
+#define XPIR_VEC_FOREACH(it, v) for (__typeof__(*(v)->data)* it = (v)->data; it && it < (v)->data + (v)->len; it++)
+
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
 
 #ifdef XPIR_STRIP_PREFIXES
@@ -26,5 +28,6 @@ void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_si
 #define VEC_INIT() XPIR_VEC_INIT()
 #define VEC_RESERVE(v, n) XPIR_VEC_RESERVE(v, n)
 #define VEC_PUSH(v, item) XPIR_VEC_PUSH(v, item)
+#define VEC_FOREACH(it, v) XPIR_VEC_FOREACH(it, v)
 #endif
 
