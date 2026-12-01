@@ -15,16 +15,16 @@ int main(void) {
 
     string_free(&name);
 
-    VEC(int) numbers = VEC_INIT();
+    vec(int) numbers = vec_init();
 
-    VEC_PUSH(&numbers, 1);
-    VEC_PUSH(&numbers, 2);
-    VEC_PUSH(&numbers, 3);
-    VEC_PUSH(&numbers, 11);
-    VEC_PUSH(&numbers, 12);
-    VEC_PUSH(&numbers, 13);
+    vec_push(&numbers, 1);
+    vec_push(&numbers, 2);
+    vec_push(&numbers, 3);
+    vec_push(&numbers, 11);
+    vec_push(&numbers, 12);
+    vec_push(&numbers, 13);
 
-    VEC_FOREACH(number, &numbers) {
+    vec_foreach(number, &numbers) {
         println("{}", *number);
     }
 
