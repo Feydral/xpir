@@ -24,9 +24,13 @@ int main(void) {
     vec_push(&numbers, 12);
     vec_push(&numbers, 13);
 
+    println("{}", vec_pop(&numbers));
+
     vec_foreach(number, &numbers) {
         println("{}", *number);
     }
+
+    vec_free(&numbers);
 
     return 0;
 }

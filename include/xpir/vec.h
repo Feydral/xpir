@@ -1,6 +1,8 @@
 #pragma once
 
 #include <stddef.h>
+#include <assert.h>
+#include <stdlib.h>
 
 #define xpir_vec(T) struct { T* data; size_t len; size_t capacity; }
 
@@ -19,6 +21,8 @@
     (v)->len++; \
 } while (0)
 
+#define xpir_vec_pop(v) (assert((v)->len > 0), (v)->data[--(v)->len])
+
 #define xpir_vec_foreach(it, v) for (__typeof__(*(v)->data)* it = (v)->data; it && it < (v)->data + (v)->len; it++)
 
 #define xpir_vec_free(v) do { \
@@ -35,6 +39,7 @@ void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_si
 #define vec_init() xpir_vec_init()
 #define vec_reserve(v, n) xpir_vec_reserve(v, n)
 #define vec_push(v, item) xpir_vec_push(v, item)
+#define vec_pop(v) xpir_vec_pop(v)
 #define vec_foreach(it, v) xpir_vec_foreach(it, v)
 #define vec_free(v) xpir_vec_free(v)
 #endif
