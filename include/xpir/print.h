@@ -88,7 +88,7 @@ void xpir_print_impl(bool newline, size_t count, const PrintArg* args);
 #define xpir_print(...) xpir_print_impl(false, XPIR_COUNT(__VA_ARGS__), (PrintArg[]) { XPIR_MAP(__VA_ARGS__) })
 #define xpir_println(...) xpir_print_impl(true, XPIR_COUNT(__VA_ARGS__), (PrintArg[]) { XPIR_MAP(__VA_ARGS__) })
 
-#ifndef XPIR_STRIP_PREFIXES
+#ifdef XPIR_STRIP_PREFIXES
 #define print(...) xpir_print(__VA_ARGS__)
 #define println(...) xpir_println(__VA_ARGS__)
 #endif
