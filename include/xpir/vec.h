@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 /// Growable array of `T`. `data` points to `capacity` allocated elements, of
 /// which the first `len` are used. `data` is NULL when nothing is allocated.
@@ -34,6 +35,17 @@
 /// Keeps the allocated memory. Cast to (void) to discard the value.
 #define xpir_vec_pop(v) (assert((v)->len > 0), (v)->data[--(v)->len])
 
+/// Returns the element at `i`. `i` must be < `len` (asserts).
+/// Can be assigned to: xpir_vec_at(&v, 2) = 5;
+#define xpir_vec_at(v, i) ((v)->data[xpir_vec_check_((i), (v)->len)])
+
+/// Returns true if the vec has no elements.
+#define xpir_vec_is_empty(v) ((v)->len == 0)
+
+/// Sets the length to 0. Keeps the allocated memory.
+/// Does not free what the elements own.
+#define xpir_vec_clear(v) ((v)->len = 0)
+
 /// Loops over all elements. `it` is a pointer to the current element, so
 /// elements can be changed through it. Don't push inside the loop.
 /// Needs `__typeof__` (GCC, Clang).
@@ -50,12 +62,21 @@
 
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
 
+static inline size_t xpir_vec_check_(size_t i, size_t len) {
+    assert(i < len);
+    (void)len;
+    return i;
+}
+
 #ifdef XPIR_STRIP_PREFIXES
 #define vec(T) xpir_vec(T)
 #define vec_init() xpir_vec_init()
 #define vec_reserve(v, n) xpir_vec_reserve(v, n)
 #define vec_push(v, item) xpir_vec_push(v, item)
 #define vec_pop(v) xpir_vec_pop(v)
+#define vec_at(v, i) xpir_vec_at(v, i)
+#define vec_is_empty(v) xpir_vec_is_empty(v)
+#define vec_clear(v) xpir_vec_clear(v)
 #define vec_foreach(it, v) xpir_vec_foreach(it, v)
 #define vec_free(v) xpir_vec_free(v)
 #endif

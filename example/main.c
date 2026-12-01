@@ -24,7 +24,9 @@ int main(void) {
     vec_push(&numbers, 12);
     vec_push(&numbers, 13);
 
-    println("{}", vec_pop(&numbers));
+    println("vec[2]: {}", vec_at(&numbers, 2));
+    println("Pop value: {}", vec_pop(&numbers));
+    println("Is empty: {}", (bool)vec_is_empty(&numbers));
 
     vec_foreach(number, &numbers) {
         println("{}", *number);
