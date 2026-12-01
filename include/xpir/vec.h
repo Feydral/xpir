@@ -4,10 +4,18 @@
 #include <assert.h>
 #include <stdlib.h>
 
+/// Growable array of `T`. `data` points to `capacity` allocated elements, of
+/// which the first `len` are used. `data` is NULL when nothing is allocated.
+/// Each use creates a new type, so typedef it once (typedef xpir_vec(int) IntVec;).
+/// All operations take a pointer to the vec.
 #define xpir_vec(T) struct { T* data; size_t len; size_t capacity; }
 
+/// Creates an empty vec. Allocates nothing.
+/// Only valid in a declaration: IntVec v = xpir_vec_init();
 #define xpir_vec_init() { NULL, 0, 0 }
 
+/// Ensures room for at least `n` elements. Does nothing if there is already
+/// enough. May reallocate, which invalidates pointers into the vec.
 #define xpir_vec_reserve(v, n) do { \
     size_t xpir_want_ = (n); \
     if (xpir_want_ > (v)->capacity) { \
@@ -15,16 +23,24 @@
     } \
 } while (0)
 
+/// Appends `item` at the end. Grows the vec if it is full (see xpir_vec_reserve).
 #define xpir_vec_push(v, item) do { \
     xpir_vec_reserve((v), (v)->len + 1); \
     (v)->data[(v)->len] = (item); \
     (v)->len++; \
 } while (0)
 
+/// Removes the last element and returns it. The vec must not be empty (asserts).
+/// Keeps the allocated memory. Cast to (void) to discard the value.
 #define xpir_vec_pop(v) (assert((v)->len > 0), (v)->data[--(v)->len])
 
+/// Loops over all elements. `it` is a pointer to the current element, so
+/// elements can be changed through it. Don't push inside the loop.
+/// Needs `__typeof__` (GCC, Clang).
 #define xpir_vec_foreach(it, v) for (__typeof__(*(v)->data)* it = (v)->data; it && it < (v)->data + (v)->len; it++)
 
+/// Frees the memory and resets the vec to empty. The vec can be used again.
+/// Calling it twice is harmless. Does not free what the elements own.
 #define xpir_vec_free(v) do { \
     free((v)->data); \
     (v)->data = NULL; \
