@@ -64,21 +64,14 @@
 
 /// Frees the memory and resets the vec to empty. The vec can be used again.
 /// Calling it twice is harmless. Does not free what the elements own.
-#define xpir_vec_free(v) do { \
-    free((v)->data); \
-    (v)->data = NULL; \
-    (v)->len = 0; \
-    (v)->capacity = 0; \
-} while (0)
+#define xpir_vec_free(v) ((void)(free((v)->data), (v)->data = NULL, (v)->len = 0, (v)->capacity = 0))
 
-/// Calls `fn(&element)` for every element, then frees the vec.
-/// For elements that own memory: xpir_vec_free_each(&names, xpir_string_free);
-#define xpir_vec_free_each(v, fn) do { \
-    for (size_t xpir_i_ = 0; xpir_i_ < (v)->len; xpir_i_++) { \
-        fn(&(v)->data[xpir_i_]); \
-    } \
-    xpir_vec_free(v); \
-} while (0)
+/// Loops over all elements like xpir_vec_foreach, then frees the vec.
+/// Use it for elements that own memory:
+///     xpir_vec_free_each(p, &players) { xpir_string_free(&p->name); }
+#define xpir_vec_free_each(it, v) \
+    for (int xpir_once_ = 1; xpir_once_; xpir_once_ = 0, xpir_vec_free(v)) \
+        xpir_vec_foreach(it, v)
 
 /// Returns the first element. The vec must not be empty (asserts).
 /// Can be assigned to: xpir_vec_first(&v) = 5;
@@ -162,7 +155,7 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_clear(v) xpir_vec_clear(v)
 #define vec_foreach(it, v) xpir_vec_foreach(it, v)
 #define vec_free(v) xpir_vec_free(v)
-#define vec_free_each(v, fn) xpir_vec_free_each(v, fn)
+#define vec_free_each(it, v) xpir_vec_free_each(it, v)
 #define vec_first(v) xpir_vec_first(v)
 #define vec_last(v) xpir_vec_last(v)
 #define vec_insert(v, i, item) xpir_vec_insert(v, i, item)
