@@ -15,6 +15,17 @@
 /// Only valid in a declaration: IntVec v = xpir_vec_init();
 #define xpir_vec_init() { NULL, 0, 0 }
 
+#define XPIR_VEC_ELEM_(VecType) __typeof__(*((VecType*)0)->data)
+#define XPIR_VEC_LEN_(VecType, ...) (sizeof((XPIR_VEC_ELEM_(VecType)[]){ __VA_ARGS__ }) / sizeof(XPIR_VEC_ELEM_(VecType)))
+
+/// Creates a vec from the given values: xpir_vec_from(IntVec, 1, 2, 3).
+/// `VecType` must be a typedef'd vec type. Needs at least one value.
+/// The caller owns the result and must call xpir_vec_free.
+#define xpir_vec_from(VecType, ...) ((VecType){ \
+    xpir_vec_dup_((XPIR_VEC_ELEM_(VecType)[]){ __VA_ARGS__ }, XPIR_VEC_LEN_(VecType, __VA_ARGS__), sizeof(XPIR_VEC_ELEM_(VecType))), \
+    XPIR_VEC_LEN_(VecType, __VA_ARGS__), \
+    XPIR_VEC_LEN_(VecType, __VA_ARGS__) })
+
 /// Ensures room for at least `n` elements. Does nothing if there is already
 /// enough. May reallocate, which invalidates pointers into the vec.
 #define xpir_vec_reserve(v, n) do { \
@@ -58,6 +69,15 @@
     (v)->data = NULL; \
     (v)->len = 0; \
     (v)->capacity = 0; \
+} while (0)
+
+/// Calls `fn(&element)` for every element, then frees the vec.
+/// For elements that own memory: xpir_vec_free_each(&names, xpir_string_free);
+#define xpir_vec_free_each(v, fn) do { \
+    for (size_t xpir_i_ = 0; xpir_i_ < (v)->len; xpir_i_++) { \
+        fn(&(v)->data[xpir_i_]); \
+    } \
+    xpir_vec_free(v); \
 } while (0)
 
 /// Returns the first element. The vec must not be empty (asserts).
@@ -117,8 +137,13 @@
     } \
 } while (0)
 
-void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
+/// Creates an independent copy of a vec (shallow: elements are copied as
+/// bytes, so don't use it if the elements own memory, like String).
+/// The caller owns the result and must call xpir_vec_free.
+#define xpir_vec_clone(v) ((__typeof__(*(v))){ xpir_vec_dup_((v)->data, (v)->len, sizeof *(v)->data), (v)->len, (v)->len })
 
+void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
+void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size);
 static inline size_t xpir_vec_check_(size_t i, size_t len) {
     assert(i < len);
     (void)len;
@@ -128,6 +153,7 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #ifdef XPIR_STRIP_PREFIXES
 #define vec(T) xpir_vec(T)
 #define vec_init() xpir_vec_init()
+#define vec_from(VecType, ...) xpir_vec_from(VecType, __VA_ARGS__)
 #define vec_reserve(v, n) xpir_vec_reserve(v, n)
 #define vec_push(v, item) xpir_vec_push(v, item)
 #define vec_pop(v) xpir_vec_pop(v)
@@ -136,6 +162,7 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_clear(v) xpir_vec_clear(v)
 #define vec_foreach(it, v) xpir_vec_foreach(it, v)
 #define vec_free(v) xpir_vec_free(v)
+#define vec_free_each(v, fn) xpir_vec_free_each(v, fn)
 #define vec_first(v) xpir_vec_first(v)
 #define vec_last(v) xpir_vec_last(v)
 #define vec_insert(v, i, item) xpir_vec_insert(v, i, item)
@@ -143,4 +170,5 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_swap_remove(v, i) xpir_vec_swap_remove(v, i)
 #define vec_extend(v, src, n) xpir_vec_extend(v, src, n)
 #define vec_truncate(v, n) xpir_vec_truncate(v, n)
+#define vec_clone(v) xpir_vec_clone(v)
 #endif
