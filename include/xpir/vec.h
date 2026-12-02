@@ -60,6 +60,14 @@
     (v)->capacity = 0; \
 } while (0)
 
+/// Returns the first element. The vec must not be empty (asserts).
+/// Can be assigned to: xpir_vec_first(&v) = 5;
+#define xpir_vec_first(v) xpir_vec_at((v), 0)
+
+/// Returns the last element. The vec must not be empty (asserts).
+/// Can be assigned to: xpir_vec_last(&v) = 5;
+#define xpir_vec_last(v) xpir_vec_at((v), (v)->len - 1)
+
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
 
 static inline size_t xpir_vec_check_(size_t i, size_t len) {
@@ -79,4 +87,6 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_clear(v) xpir_vec_clear(v)
 #define vec_foreach(it, v) xpir_vec_foreach(it, v)
 #define vec_free(v) xpir_vec_free(v)
+#define vec_first(v) xpir_vec_first(v)
+#define vec_last(v) xpir_vec_last(v)
 #endif
