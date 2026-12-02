@@ -77,8 +77,8 @@ int main(void) {
     StringVec names = vec_init();
     vec_push(&names, name);
     vec_push(&names, string_from_cstr("Ice"));
-    vec_foreach(name, &names) println("name: {}", *name);
-    vec_foreach(name, &names) string_free(name);
+    vec_foreach(item, &names) println("name: {}", *item);
+    vec_foreach(item, &names) string_free(item);
     vec_free(&names);
 
     return 0;

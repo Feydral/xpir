@@ -95,6 +95,28 @@
     (v)->data[xpir_idx_] = (v)->data[(v)->len]; \
 } while (0)
 
+/// Appends `n` elements from the array `src`. May reallocate.
+/// `src` must have the same element size as the vec (checked at compile time)
+/// and must NOT point into the same vec.
+#define xpir_vec_extend(v, src, n) do { \
+    _Static_assert(sizeof *(src) == sizeof *(v)->data, "xpir_vec_extend: element size mismatch"); \
+    size_t xpir_count_ = (n); \
+    if (xpir_count_ > 0) { \
+        xpir_vec_reserve((v), (v)->len + xpir_count_); \
+        memcpy((v)->data + (v)->len, (src), xpir_count_ * sizeof *(v)->data); \
+        (v)->len += xpir_count_; \
+    } \
+} while (0)
+
+/// Shortens the vec to `n` elements. Does nothing if it is already shorter.
+/// Keeps the allocated memory. Does not free what the elements own.
+#define xpir_vec_truncate(v, n) do { \
+    size_t xpir_new_len_ = (n); \
+    if (xpir_new_len_ < (v)->len) { \
+        (v)->len = xpir_new_len_; \
+    } \
+} while (0)
+
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
 
 static inline size_t xpir_vec_check_(size_t i, size_t len) {
@@ -119,4 +141,6 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_insert(v, i, item) xpir_vec_insert(v, i, item)
 #define vec_remove(v, i) xpir_vec_remove(v, i)
 #define vec_swap_remove(v, i) xpir_vec_swap_remove(v, i)
+#define vec_extend(v, src, n) xpir_vec_extend(v, src, n)
+#define vec_truncate(v, n) xpir_vec_truncate(v, n)
 #endif
