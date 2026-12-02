@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <assert.h>
 #include <stdlib.h>
-#include <stdbool.h>
+#include <string.h>
 
 /// Growable array of `T`. `data` points to `capacity` allocated elements, of
 /// which the first `len` are used. `data` is NULL when nothing is allocated.
@@ -68,6 +68,33 @@
 /// Can be assigned to: xpir_vec_last(&v) = 5;
 #define xpir_vec_last(v) xpir_vec_at((v), (v)->len - 1)
 
+/// Inserts `item` at index `i` (0..len), shifting the following elements up.
+/// May reallocate. `item` must not refer to elements of the same vec.
+#define xpir_vec_insert(v, i, item) do { \
+    size_t xpir_idx_ = (i); \
+    assert(xpir_idx_ <= (v)->len); \
+    xpir_vec_reserve((v), (v)->len + 1); \
+    memmove((v)->data + xpir_idx_ + 1, (v)->data + xpir_idx_, ((v)->len - xpir_idx_) * sizeof *(v)->data); \
+    (v)->data[xpir_idx_] = (item); \
+    (v)->len++; \
+} while (0)
+
+/// Removes the element at index `i`, shifting the following elements down.
+/// Keeps the order. `i` must be < len (asserts).
+#define xpir_vec_remove(v, i) do { \
+    size_t xpir_idx_ = xpir_vec_check_((i), (v)->len); \
+    memmove((v)->data + xpir_idx_, (v)->data + xpir_idx_ + 1, ((v)->len - xpir_idx_ - 1) * sizeof *(v)->data); \
+    (v)->len--; \
+} while (0)
+
+/// Removes the element at index `i` by moving the last element into its place.
+/// Fast, but does not keep the order. `i` must be < len (asserts).
+#define xpir_vec_swap_remove(v, i) do { \
+    size_t xpir_idx_ = xpir_vec_check_((i), (v)->len); \
+    (v)->len--; \
+    (v)->data[xpir_idx_] = (v)->data[(v)->len]; \
+} while (0)
+
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
 
 static inline size_t xpir_vec_check_(size_t i, size_t len) {
@@ -89,4 +116,7 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #define vec_free(v) xpir_vec_free(v)
 #define vec_first(v) xpir_vec_first(v)
 #define vec_last(v) xpir_vec_last(v)
+#define vec_insert(v, i, item) xpir_vec_insert(v, i, item)
+#define vec_remove(v, i) xpir_vec_remove(v, i)
+#define vec_swap_remove(v, i) xpir_vec_swap_remove(v, i)
 #endif
