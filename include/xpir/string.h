@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 
 /// Owning string. `buf` points to `capacity` allocated bytes, of which the
 /// first `len` are used. NOT null-terminated, by design: always pass the
