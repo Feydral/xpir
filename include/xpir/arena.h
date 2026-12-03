@@ -12,3 +12,9 @@ typedef struct {
     size_t used;
     size_t capacity;
 } Arena;
+
+/// Creates an arena with room for `capacity` bytes. Allocates once, up front.
+/// With a capacity of 0 nothing is allocated.
+/// The caller owns the result and must call xpir_arena_free.
+/// Aborts if the memory cannot be allocated.
+Arena xpir_arena_new(size_t capacity);
