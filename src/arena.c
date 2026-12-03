@@ -1,4 +1,6 @@
 #include <stdlib.h>
+#include <assert.h>
+#include <stdint.h>
 
 #include "xpir/arena.h"
 
@@ -18,4 +20,23 @@ Arena xpir_arena_new(size_t capacity) {
 void xpir_arena_free(Arena* arena) {
     free(arena->base);
     *arena = (Arena) { NULL, 0, 0 };
+}
+
+void* xpir_arena_alloc(Arena* arena, size_t size, size_t align) {
+    assert(align != 0 && (align & (align - 1)) == 0);
+    if (size == 0) {
+        return NULL;
+    }
+
+    uintptr_t address = (uintptr_t) arena->base + arena->used;
+    size_t padding = (size_t) ((0 - address) & (align - 1));
+    size_t remaining = arena->capacity - arena->used;
+
+    if (padding > remaining || size > remaining - padding) {
+        abort();
+    }
+
+    size_t offset = arena->used + padding;
+    arena->used = offset + size;
+    return arena->base + offset;
 }

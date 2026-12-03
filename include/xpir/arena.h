@@ -23,3 +23,9 @@ Arena xpir_arena_new(size_t capacity);
 /// All pointers handed out by the arena become invalid.
 /// Calling it twice on the same arena is harmless.
 void xpir_arena_free(Arena* arena);
+
+/// Hands out `size` bytes aligned to `align`. `align` must be a power of two
+/// (asserts). The memory is NOT initialized.
+/// Returns NULL if `size` is 0. Aborts if the arena does not have enough room left.
+/// The pointer stays valid until the arena is reset or freed.
+void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
