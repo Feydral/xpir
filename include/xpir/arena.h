@@ -18,3 +18,8 @@ typedef struct {
 /// The caller owns the result and must call xpir_arena_free.
 /// Aborts if the memory cannot be allocated.
 Arena xpir_arena_new(size_t capacity);
+
+/// Frees the arena's memory and resets it to empty.
+/// All pointers handed out by the arena become invalid.
+/// Calling it twice on the same arena is harmless.
+void xpir_arena_free(Arena* arena);

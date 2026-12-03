@@ -14,3 +14,8 @@ Arena xpir_arena_new(size_t capacity) {
     }
     return arena;
 }
+
+void xpir_arena_free(Arena* arena) {
+    free(arena->base);
+    *arena = (Arena) { NULL, 0, 0 };
+}
