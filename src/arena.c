@@ -40,3 +40,7 @@ void* xpir_arena_alloc(Arena* arena, size_t size, size_t align) {
     arena->used = offset + size;
     return arena->base + offset;
 }
+
+void xpir_arena_reset(Arena* arena) {
+    arena->used = 0;
+}

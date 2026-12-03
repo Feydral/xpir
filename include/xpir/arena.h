@@ -29,3 +29,8 @@ void xpir_arena_free(Arena* arena);
 /// Returns NULL if `size` is 0. Aborts if the arena does not have enough room left.
 /// The pointer stays valid until the arena is reset or freed.
 void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
+
+/// Sets `used` back to 0, so the whole memory can be handed out again.
+/// Keeps the allocated memory.
+/// All pointers handed out before become invalid.
+void xpir_arena_reset(Arena* arena);
