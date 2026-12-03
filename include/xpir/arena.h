@@ -34,3 +34,10 @@ void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
 /// Keeps the allocated memory.
 /// All pointers handed out before become invalid.
 void xpir_arena_reset(Arena* arena);
+
+#ifdef XPIR_STRIP_PREFIXES
+#define arena_new xpir_arena_new
+#define arena_free xpir_arena_free
+#define arena_alloc xpir_arena_alloc
+#define arena_reset xpir_arena_reset
+#endif
