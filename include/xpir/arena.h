@@ -42,6 +42,12 @@ void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
 /// All pointers handed out before become invalid.
 void xpir_arena_reset(Arena* arena);
 
+/// Allocates space for one `T` in the arena and returns a `T*`.
+/// Size and alignment are taken from the type. The memory is NOT initialized.
+/// Aborts if the arena does not have enough room left (see xpir_arena_alloc).
+///     Node* node = xpir_arena_new_item(&arena, Node);
+#define xpir_arena_new_item(arena, T) ((T*) xpir_arena_alloc((arena), sizeof(T), _Alignof(T)))
+
 // -------- ArenaMark --------
 
 /// Remembers the current position of the arena. Does not allocate.
@@ -60,6 +66,7 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark);
 #define arena_free xpir_arena_free
 #define arena_alloc xpir_arena_alloc
 #define arena_reset xpir_arena_reset
+#define arena_new_item(arena, T) xpir_arena_new_item(arena, T)
 
 // -------- ArenaMark --------
 #define arena_mark xpir_arena_mark
