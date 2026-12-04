@@ -48,6 +48,15 @@ void xpir_arena_reset(Arena* arena);
 ///     Node* node = xpir_arena_new_item(&arena, Node);
 #define xpir_arena_new_item(arena, T) ((T*) xpir_arena_alloc((arena), sizeof(T), _Alignof(T)))
 
+void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size_t align);
+
+/// Allocates space for `n` consecutive `T` in the arena and returns a `T*`.
+/// Size and alignment are taken from the type. The memory is NOT initialized.
+/// Returns NULL if `n` is 0. Aborts if `n * sizeof(T)` overflows or if the
+/// arena does not have enough room left (see xpir_arena_alloc).
+///     int* values = xpir_arena_new_array(&arena, int, 100);
+#define xpir_arena_new_array(arena, T, n) ((T*) xpir_arena_alloc_array_((arena), sizeof(T), (n), _Alignof(T)))
+
 // -------- ArenaMark --------
 
 /// Remembers the current position of the arena. Does not allocate.
@@ -67,6 +76,7 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark);
 #define arena_alloc xpir_arena_alloc
 #define arena_reset xpir_arena_reset
 #define arena_new_item(arena, T) xpir_arena_new_item(arena, T)
+#define arena_new_array(arena, T, n) xpir_arena_new_array(arena, T, n)
 
 // -------- ArenaMark --------
 #define arena_mark xpir_arena_mark

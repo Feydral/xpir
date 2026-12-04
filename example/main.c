@@ -2,6 +2,7 @@
 #include "xpir/print.h"
 #include "xpir/string.h"
 #include "xpir/vec.h"
+#include "xpir/arena.h"
 
 typedef vec(int) IntVec;
 typedef vec(Str) StrVec;

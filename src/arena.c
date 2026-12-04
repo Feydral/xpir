@@ -47,6 +47,13 @@ void xpir_arena_reset(Arena* arena) {
     arena->used = 0;
 }
 
+void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size_t align) {
+    if (elem_size != 0 && count > SIZE_MAX / elem_size) {
+        abort();
+    }
+    return xpir_arena_alloc(arena, elem_size * count, align);
+}
+
 // -------- ArenaMark --------
 
 ArenaMark xpir_arena_mark(const Arena* arena) {
