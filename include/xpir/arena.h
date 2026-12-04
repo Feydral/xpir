@@ -13,6 +13,13 @@ typedef struct {
     size_t capacity;
 } Arena;
 
+/// Remembers a position in an arena, see xpir_arena_mark.
+typedef struct {
+    size_t used;
+} ArenaMark;
+
+// ---------- Arena ----------
+
 /// Creates an arena with room for `capacity` bytes. Allocates once, up front.
 /// With a capacity of 0 nothing is allocated.
 /// The caller owns the result and must call xpir_arena_free.
@@ -35,9 +42,26 @@ void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
 /// All pointers handed out before become invalid.
 void xpir_arena_reset(Arena* arena);
 
+// -------- ArenaMark --------
+
+/// Remembers the current position of the arena. Does not allocate.
+/// Pass it to xpir_arena_rewind to give back everything allocated after it.
+ArenaMark xpir_arena_mark(const Arena* arena);
+
+/// Sets the arena back to `mark`. Everything allocated after the mark is
+/// freed at once, everything allocated before it stays valid.
+/// `mark` must come from the same arena and must not be newer than the
+/// current position (asserts). Rewinding to a mark makes all newer marks invalid.
+void xpir_arena_rewind(Arena* arena, ArenaMark mark);
+
 #ifdef XPIR_STRIP_PREFIXES
+// ---------- Arena ----------
 #define arena_new xpir_arena_new
 #define arena_free xpir_arena_free
 #define arena_alloc xpir_arena_alloc
 #define arena_reset xpir_arena_reset
+
+// -------- ArenaMark --------
+#define arena_mark xpir_arena_mark
+#define arena_rewind xpir_arena_rewind
 #endif
