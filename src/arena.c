@@ -74,15 +74,22 @@ static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
 }
 
 static void* arena_realloc_fn(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align) {
+    Arena* arena = ctx;
     assert(new_size > 0);
     if (ptr == NULL) {
-        return xpir_arena_alloc((Arena*) ctx, new_size, align);
+        return xpir_arena_alloc(arena, new_size, align);
     }
     if (new_size <= old_size) {
         return ptr;
     }
 
-    void* result = xpir_arena_alloc((Arena*) ctx, new_size, align);
+    size_t extra = new_size - old_size;
+    if ((char*) ptr + old_size == arena->base + arena->used && extra <= arena->capacity - arena->used) {
+        arena->used += extra;
+        return ptr;
+    }
+
+    void* result = xpir_arena_alloc(arena, new_size, align);
     memcpy(result, ptr, old_size);
     return result;
 }
