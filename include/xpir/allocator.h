@@ -15,11 +15,17 @@ typedef void* (*XpirAllocFn)(void* ctx, size_t size, size_t align);
 /// Never returns NULL: aborts if the memory cannot be provided.
 typedef void* (*XpirReallocFn)(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align);
 
+/// Gives a block back. `ptr` may be NULL (does nothing). `size` must match
+/// the size of the allocation. An arena ignores it and keeps the memory
+/// until it is reset or freed.
+typedef void (*XpirFreeFn)(void* ctx, void* ptr, size_t size);
+
 /// Interface for anything that hands out memory (malloc, an arena, ...).
 /// `ctx` is passed as the first argument to every function, so one set of
 /// functions can serve several instances (e.g. several arenas).
 typedef struct {
     XpirAllocFn alloc;
     XpirReallocFn realloc;
+    XpirFreeFn free;
     void* ctx;
 } Allocator;
