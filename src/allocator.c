@@ -30,3 +30,9 @@ static void* std_realloc(void* ctx, void* ptr, size_t old_size, size_t new_size,
     }
     return result;
 }
+
+static void std_free(void* ctx, void* ptr, size_t size) {
+    (void) ctx;
+    (void) size;
+    free(ptr);
+}
