@@ -64,3 +64,9 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark) {
     assert(mark.used <= arena->used);
     arena->used = mark.used;
 }
+
+// -------- Allocator --------
+static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
+    assert(size > 0);
+    return xpir_arena_alloc((Arena*) ctx, size, align);
+}
