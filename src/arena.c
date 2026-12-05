@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "xpir/arena.h"
 
@@ -66,7 +67,22 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark) {
 }
 
 // -------- Allocator --------
+
 static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
     assert(size > 0);
     return xpir_arena_alloc((Arena*) ctx, size, align);
+}
+
+static void* arena_realloc_fn(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align) {
+    assert(new_size > 0);
+    if (ptr == NULL) {
+        return xpir_arena_alloc((Arena*) ctx, new_size, align);
+    }
+    if (new_size <= old_size) {
+        return ptr;
+    }
+
+    void* result = xpir_arena_alloc((Arena*) ctx, new_size, align);
+    memcpy(result, ptr, old_size);
+    return result;
 }
