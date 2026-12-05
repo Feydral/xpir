@@ -7,10 +7,19 @@
 /// Never returns NULL: aborts if the memory cannot be provided.
 typedef void* (*XpirAllocFn)(void* ctx, size_t size, size_t align);
 
+/// Resizes a block from `old_size` to `new_size` bytes and returns the new
+/// block, which may be at a different address. The first
+/// min(old_size, new_size) bytes are kept. `new_size` is greater than 0.
+/// If `ptr` is NULL, `old_size` is 0 and it works like XpirAllocFn.
+/// `old_size` and `align` must match the earlier allocation.
+/// Never returns NULL: aborts if the memory cannot be provided.
+typedef void* (*XpirReallocFn)(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align);
+
 /// Interface for anything that hands out memory (malloc, an arena, ...).
 /// `ctx` is passed as the first argument to every function, so one set of
 /// functions can serve several instances (e.g. several arenas).
 typedef struct {
     XpirAllocFn alloc;
+    XpirReallocFn realloc;
     void* ctx;
 } Allocator;
