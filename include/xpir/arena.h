@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+#include "xpir/allocator.h"
+
 /// Bump allocator with a fixed size. `base` points to `capacity` allocated
 /// bytes, of which the first `used` are handed out. Allocating moves `used`
 /// forward, nothing is ever freed individually. `base` is NULL when nothing
@@ -69,6 +71,16 @@ ArenaMark xpir_arena_mark(const Arena* arena);
 /// current position (asserts). Rewinding to a mark makes all newer marks invalid.
 void xpir_arena_rewind(Arena* arena, ArenaMark mark);
 
+// -------- Allocator --------
+
+/// Returns an allocator that hands out memory from `arena`.
+/// The caller owns the returned struct and must keep it alive as long as
+/// anything uses it. `arena` must stay at the same address and must outlive
+/// the allocator (the allocator points to the Arena struct, not a copy).
+/// Freeing through it does nothing, memory comes back with
+/// xpir_arena_reset, xpir_arena_rewind or xpir_arena_free.
+Allocator xpir_arena_allocator(Arena* arena);
+
 #ifdef XPIR_STRIP_PREFIXES
 // ---------- Arena ----------
 #define arena_new xpir_arena_new
@@ -81,4 +93,7 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark);
 // -------- ArenaMark --------
 #define arena_mark xpir_arena_mark
 #define arena_rewind xpir_arena_rewind
+
+// -------- Allocator --------
+#define arena_allocator xpir_arena_allocator
 #endif
