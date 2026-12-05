@@ -86,3 +86,9 @@ static void* arena_realloc_fn(void* ctx, void* ptr, size_t old_size, size_t new_
     memcpy(result, ptr, old_size);
     return result;
 }
+
+static void arena_free_fn(void* ctx, void* ptr, size_t size) {
+    (void) ctx;
+    (void) ptr;
+    (void) size;
+}
