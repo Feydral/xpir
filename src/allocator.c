@@ -16,3 +16,17 @@ static void* std_alloc(void* ctx, size_t size, size_t align) {
     }
     return result;
 }
+
+static void* std_realloc(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align) {
+    (void) ctx;
+    (void) old_size;
+    (void) align;
+    assert(new_size > 0);
+    assert(align <= _Alignof(max_align_t));
+
+    void* result = realloc(ptr, new_size);
+    if (result == NULL) {
+        abort();
+    }
+    return result;
+}
