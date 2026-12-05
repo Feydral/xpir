@@ -36,3 +36,9 @@ static void std_free(void* ctx, void* ptr, size_t size) {
     (void) size;
     free(ptr);
 }
+
+static const Allocator std_allocator = { std_alloc, std_realloc, std_free, NULL };
+
+const Allocator* xpir_allocator_std(void) {
+    return &std_allocator;
+}

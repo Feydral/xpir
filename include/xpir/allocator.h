@@ -29,3 +29,12 @@ typedef struct {
     XpirFreeFn free;
     void* ctx;
 } Allocator;
+
+/// Returns the allocator backed by malloc, realloc and free.
+/// It is shared and read-only, never free or change it.
+/// Allocators are always passed as `const Allocator*`.
+const Allocator* xpir_allocator_std(void);
+
+#ifdef XPIR_STRIP_PREFIXES
+#define allocator_std xpir_allocator_std
+#endif
