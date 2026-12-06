@@ -19,7 +19,8 @@ static void* checked_realloc(void* p, size_t size) {
 }
 
 static void set_capacity(String* string, size_t capacity) {
-    string->buf = checked_realloc(string->buf, capacity);
+    const Allocator* allocator = xpir_allocator_or_std(string->allocator);
+    string->buf = allocator->realloc(allocator->ctx, string->buf, string->capacity, capacity, 1);
     string->capacity = capacity;
 }
 
@@ -30,17 +31,29 @@ static bool is_space(char c) {
 // ---------- String ----------
 
 String xpir_string_new(void) {
-    return (String) { NULL, 0, 0 };
+    return xpir_string_new_in(NULL);
+}
+
+String xpir_string_new_in(const Allocator* allocator) {
+    return (String) { .allocator = allocator };
 }
 
 String xpir_string_with_capacity(size_t capacity) {
-    String string = xpir_string_new();
+    return xpir_string_with_capacity_in(capacity, NULL);
+}
+
+String xpir_string_with_capacity_in(size_t capacity, const Allocator* allocator) {
+    String string = xpir_string_new_in(allocator);
     xpir_string_reserve(&string, capacity);
     return string;
 }
 
 String xpir_string_from(Str slice) {
-    String string = xpir_string_new();
+    return xpir_string_from_in(slice, NULL);
+}
+
+String xpir_string_from_in(Str slice, const Allocator* allocator) {
+    String string = xpir_string_new_in(allocator);
     if (slice.len == 0) {
         return string;
     }
@@ -52,12 +65,19 @@ String xpir_string_from(Str slice) {
 }
 
 String xpir_string_from_cstr(const char* cstr) {
-    return xpir_string_from(xpir_str_from_cstr(cstr));
+    return xpir_string_from_cstr_in(cstr, NULL);
+}
+
+String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator) {
+    return xpir_string_from_in(xpir_str_from_cstr(cstr), allocator);
 }
 
 void xpir_string_free(String* string) {
-    free(string->buf);
-    *string = xpir_string_new();
+    const Allocator* allocator = xpir_allocator_or_std(string->allocator);
+    allocator->free(allocator->ctx, string->buf, string->capacity);
+    string->buf = NULL;
+    string->len = 0;
+    string->capacity = 0;
 }
 
 void xpir_string_clear(String* string) {
@@ -117,7 +137,7 @@ void xpir_string_reserve(String* string, size_t capacity) {
 }
 
 String xpir_string_clone(const String* string) {
-    return xpir_string_from(xpir_str_from_string(string));
+    return xpir_string_from_in(xpir_str_from_string(string), string->allocator);
 }
 
 void xpir_string_truncate(String* string, size_t new_len) {
@@ -175,7 +195,7 @@ bool xpir_string_pop(String* string, char* out) {
 
 String xpir_string_take(String* string) {
     String taken = *string;
-    *string = xpir_string_new();
+    *string = xpir_string_new_in(taken.allocator);
     return taken;
 }
 

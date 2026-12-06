@@ -3,14 +3,19 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "xpir/allocator.h"
+
 /// Owning string. `buf` points to `capacity` allocated bytes, of which the
 /// first `len` are used. NOT null-terminated, by design: always pass the
 /// length along (e.g. printf("%.*s", (int)s.len, s.buf)).
 /// `buf` is NULL when nothing is allocated (empty string).
+/// `allocator` provides the memory. NULL means malloc. It must outlive the
+/// string and is kept when the string is freed, cleared or taken.
 typedef struct {
     char* buf;
     size_t len;
     size_t capacity;
+    const Allocator* allocator;
 } String;
 
 /// Non-owning view of bytes. NOT null-terminated, never freed.
@@ -25,23 +30,36 @@ typedef bool (*XpirCharPredicate)(char c);
 
 // ---------- String ----------
 
-/// Creates an empty string. Allocates nothing.
+/// Creates an empty string. Allocates nothing. Uses malloc.
 String xpir_string_new(void);
+
+/// Like xpir_string_new, but memory comes from `allocator` (NULL means malloc).
+String xpir_string_new_in(const Allocator* allocator);
 
 /// Creates an empty string with room for at least `capacity` bytes.
 String xpir_string_with_capacity(size_t capacity);
 
+/// Like xpir_string_with_capacity, but memory comes from `allocator`.
+String xpir_string_with_capacity_in(size_t capacity, const Allocator* allocator);
+
 /// Copies the slice's bytes into a new string.
 /// The caller owns the result and must call xpir_string_free.
 String xpir_string_from(Str slice);
+
+/// Like xpir_string_from, but memory comes from `allocator`.
+String xpir_string_from_in(Str slice, const Allocator* allocator);
 
 /// Copies a C string (without its '\0') into a new string.
 /// The caller owns the result and must call xpir_string_free.
 /// cstr must not be NULL.
 String xpir_string_from_cstr(const char* cstr);
 
-/// Frees the string's memory and resets it to empty.
+/// Like xpir_string_from_cstr, but memory comes from `allocator`.
+String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator);
+
+/// Frees the string's memory and resets it to empty. Keeps the allocator.
 /// Calling it twice on the same string is harmless.
+/// With an arena allocator nothing is given back until the arena is reset.
 void xpir_string_free(String* string);
 
 /// Sets the length to 0. Keeps the allocated memory.
@@ -62,7 +80,7 @@ void xpir_string_pushf(String* string, const char* fmt, ...);
 /// Does nothing if the capacity is already large enough.
 void xpir_string_reserve(String* string, size_t capacity);
 
-/// Creates an independent copy of a string.
+/// Creates an independent copy of a string, using the same allocator as the original.
 /// The caller owns the result and must call xpir_string_free.
 String xpir_string_clone(const String* string);
 
@@ -81,7 +99,7 @@ void xpir_string_insert(String* string, size_t idx, Str text);
 /// Returns false if the string is empty.
 bool xpir_string_pop(String* string, char* out);
 
-/// Moves the contents out and leaves `string` empty.
+/// Moves the contents out and leaves `string` empty. Both keep the same allocator.
 /// The caller owns the result and must call xpir_string_free.
 String xpir_string_take(String* string);
 
@@ -228,9 +246,13 @@ bool xpir_str_to_bool(Str slice, bool* out);
 #ifdef XPIR_STRIP_PREFIXES
 // ---------- String ----------
 #define string_new xpir_string_new
+#define string_new_in xpir_string_new_in
 #define string_with_capacity xpir_string_with_capacity
+#define string_with_capacity_in xpir_string_with_capacity_in
 #define string_from xpir_string_from
+#define string_from_in xpir_string_from_in
 #define string_from_cstr xpir_string_from_cstr
+#define string_from_cstr_in xpir_string_from_cstr_in
 #define string_free xpir_string_free
 #define string_clear xpir_string_clear
 #define string_push xpir_string_push
