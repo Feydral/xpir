@@ -99,3 +99,7 @@ static void arena_free_fn(void* ctx, void* ptr, size_t size) {
     (void) ptr;
     (void) size;
 }
+
+Allocator xpir_arena_allocator(Arena* arena) {
+    return (Allocator) { arena_alloc_fn, arena_realloc_fn, arena_free_fn, arena };
+}
