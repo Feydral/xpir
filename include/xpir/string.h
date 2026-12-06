@@ -105,6 +105,11 @@ String xpir_string_take(String* string);
 
 // ---------- Str ----------
 
+/// Initializer for a Str from a string literal.
+/// Works as a static initializer. Not an expression: assign with a cast.
+/// Literals only, a `char*` is a compile error.
+#define XPIR_STR(lit) { .ptr = "" lit, .len = sizeof("" lit) - 1 }
+
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
 /// Valid only as long as cstr is alive. cstr must not be NULL.
 Str xpir_str_from_cstr(const char* cstr);
@@ -267,6 +272,7 @@ bool xpir_str_to_bool(Str slice, bool* out);
 #define string_take xpir_string_take
 
 // ---------- Str ----------
+#define STR(lit) XPIR_STR(lit)
 #define str_eq xpir_str_eq
 #define str_is_empty xpir_str_is_empty
 #define str_at xpir_str_at
