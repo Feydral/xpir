@@ -19,8 +19,8 @@ static IntVec parse_ints(Str text) {
     return out;
 }
 
-static StrVec split_words(Str text) {
-    StrVec words = vec_init();
+static StrVec split_words(Str text, const Allocator* alloc) {
+    StrVec words = vec_init_in(alloc);
     while (!str_is_empty(text)) {
         Str word = str_chop_by_char(&text, ' ');
         if (!str_is_empty(word)) vec_push(&words, word);
@@ -28,8 +28,8 @@ static StrVec split_words(Str text) {
     return words;
 }
 
-static String join(const StrVec* parts, Str sep) {
-    String out = string_new();
+static String join(const StrVec* parts, Str sep, const Allocator* alloc) {
+    String out = string_new_in(alloc);
     for (size_t i = 0; i < parts->len; i++) {
         if (i > 0) string_push(&out, sep);
         string_push(&out, vec_at(parts, i));
@@ -68,8 +68,8 @@ int main(void) {
     vec_free(&parsed);
 
     String text = string_from_cstr("the quick brown fox");
-    StrVec words = split_words(str_from_string(&text));
-    String joined = join(&words, str_from_cstr("-"));
+    StrVec words = split_words(str_from_string(&text), NULL);
+    String joined = join(&words, str_from_cstr("-"), NULL);
     println("{} words, joined: {}", words.len, joined);
     string_free(&joined);
     vec_free(&words);
@@ -81,6 +81,24 @@ int main(void) {
     vec_foreach(item, &names) println("name: {}", *item);
     vec_foreach(item, &names) string_free(item);
     vec_free(&names);
+
+    Arena arena = arena_new(1 << 16);
+    Allocator alloc = arena_allocator(&arena);
+
+    for (int request = 1; request <= 2; request++) {
+        StrVec request_words = split_words(str_from_cstr("arena makes cleanup easy"), &alloc);
+        String request_joined = join(&request_words, str_from_cstr("+"), &alloc);
+        println("request {}: {} ({} bytes used)", request, request_joined, arena.used);
+        arena_reset(&arena);
+    }
+
+    String title = string_from_cstr_in("report", &alloc);
+    ArenaMark mark = arena_mark(&arena);
+    StrVec scratch = split_words(str_from_cstr("only needed for a moment"), &alloc);
+    println("scratch words: {}, used: {}", scratch.len, arena.used);
+    arena_rewind(&arena, mark);
+    println("after rewind used: {}, title: {}", arena.used, title);
+    arena_free(&arena);
 
     return 0;
 }
