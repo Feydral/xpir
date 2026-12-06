@@ -5,26 +5,25 @@
 
 #include "xpir/vec.h"
 
-void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size) {
+void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size, size_t align, const Allocator* allocator) {
     assert(wanted > *capacity);
+    assert(elem_size > 0);
 
     size_t new_capacity = *capacity == 0 ? 4 : *capacity * 2;
     if (new_capacity < wanted) {
         new_capacity = wanted;
     }
-    if (elem_size != 0 && new_capacity > SIZE_MAX / elem_size) {
+    if (new_capacity > SIZE_MAX / elem_size) {
         abort();
     }
 
-    void* result = realloc(data, new_capacity * elem_size);
-    if (result == NULL) {
-        abort();
-    }
+    const Allocator* a = xpir_allocator_or_std(allocator);
+    void* result = a->realloc(a->ctx, data, *capacity * elem_size, new_capacity * elem_size, align);
     *capacity = new_capacity;
     return result;
 }
 
-void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size) {
+void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size, size_t align, const Allocator* allocator) {
     if (count == 0) {
         return NULL;
     }
@@ -32,10 +31,13 @@ void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size) {
         abort();
     }
 
-    void* result = malloc(count * elem_size);
-    if (result == NULL) {
-        abort();
-    }
+    const Allocator* a = xpir_allocator_or_std(allocator);
+    void* result = a->alloc(a->ctx, count * elem_size, align);
     memcpy(result, src, count * elem_size);
     return result;
+}
+
+void xpir_vec_release_(void* data, size_t capacity, size_t elem_size, const Allocator* allocator) {
+    const Allocator* a = xpir_allocator_or_std(allocator);
+    a->free(a->ctx, data, capacity * elem_size);
 }

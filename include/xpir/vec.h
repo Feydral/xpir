@@ -5,15 +5,23 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "xpir/allocator.h"
+
 /// Growable array of `T`. `data` points to `capacity` allocated elements, of
 /// which the first `len` are used. `data` is NULL when nothing is allocated.
+/// `allocator` provides the memory. NULL means malloc. It must outlive the
+/// vec and is kept when the vec is freed.
 /// Each use creates a new type, so typedef it once (typedef xpir_vec(int) IntVec;).
 /// All operations take a pointer to the vec.
-#define xpir_vec(T) struct { T* data; size_t len; size_t capacity; }
+#define xpir_vec(T) struct { T* data; size_t len; size_t capacity; const Allocator* allocator; }
 
-/// Creates an empty vec. Allocates nothing.
+/// Creates an empty vec. Allocates nothing. Uses malloc.
 /// Only valid in a declaration: IntVec v = xpir_vec_init();
-#define xpir_vec_init() { NULL, 0, 0 }
+#define xpir_vec_init() { NULL, 0, 0, NULL }
+
+/// Like xpir_vec_init, but memory comes from `allocator` (NULL means malloc).
+/// Only valid in a declaration: IntVec v = xpir_vec_init_in(&alloc);
+#define xpir_vec_init_in(allocator) { NULL, 0, 0, (allocator) }
 
 #define XPIR_VEC_ELEM_(VecType) __typeof__(*((VecType*)0)->data)
 #define XPIR_VEC_LEN_(VecType, ...) (sizeof((XPIR_VEC_ELEM_(VecType)[]){ __VA_ARGS__ }) / sizeof(XPIR_VEC_ELEM_(VecType)))
@@ -21,17 +29,22 @@
 /// Creates a vec from the given values: xpir_vec_from(IntVec, 1, 2, 3).
 /// `VecType` must be a typedef'd vec type. Needs at least one value.
 /// The caller owns the result and must call xpir_vec_free.
-#define xpir_vec_from(VecType, ...) ((VecType){ \
-    xpir_vec_dup_((XPIR_VEC_ELEM_(VecType)[]){ __VA_ARGS__ }, XPIR_VEC_LEN_(VecType, __VA_ARGS__), sizeof(XPIR_VEC_ELEM_(VecType))), \
-    XPIR_VEC_LEN_(VecType, __VA_ARGS__), \
-    XPIR_VEC_LEN_(VecType, __VA_ARGS__) })
+#define xpir_vec_from(VecType, ...) xpir_vec_from_in(VecType, NULL, __VA_ARGS__)
+
+/// Like xpir_vec_from, but memory comes from `allocator` (NULL means malloc).
+/// The allocator argument is evaluated twice.
+#define xpir_vec_from_in(VecType, alloc_, ...) ((VecType){ \
+    .data = xpir_vec_dup_((XPIR_VEC_ELEM_(VecType)[]){ __VA_ARGS__ }, XPIR_VEC_LEN_(VecType, __VA_ARGS__), sizeof(XPIR_VEC_ELEM_(VecType)), _Alignof(XPIR_VEC_ELEM_(VecType)), (alloc_)), \
+    .len = XPIR_VEC_LEN_(VecType, __VA_ARGS__), \
+    .capacity = XPIR_VEC_LEN_(VecType, __VA_ARGS__), \
+    .allocator = (alloc_) })
 
 /// Ensures room for at least `n` elements. Does nothing if there is already
 /// enough. May reallocate, which invalidates pointers into the vec.
 #define xpir_vec_reserve(v, n) do { \
     size_t xpir_want_ = (n); \
     if (xpir_want_ > (v)->capacity) { \
-        (v)->data = xpir_vec_grow_((v)->data, &(v)->capacity, xpir_want_, sizeof *(v)->data); \
+        (v)->data = xpir_vec_grow_((v)->data, &(v)->capacity, xpir_want_, sizeof *(v)->data, _Alignof(__typeof__(*(v)->data)), (v)->allocator); \
     } \
 } while (0)
 
@@ -62,9 +75,11 @@
 /// Needs `__typeof__` (GCC, Clang).
 #define xpir_vec_foreach(it, v) for (__typeof__(*(v)->data)* it = (v)->data; it && it < (v)->data + (v)->len; it++)
 
-/// Frees the memory and resets the vec to empty. The vec can be used again.
-/// Calling it twice is harmless. Does not free what the elements own.
-#define xpir_vec_free(v) ((void)(free((v)->data), (v)->data = NULL, (v)->len = 0, (v)->capacity = 0))
+/// Frees the memory and resets the vec to empty. The vec can be used again
+/// and keeps its allocator. Calling it twice is harmless.
+/// Does not free what the elements own.
+/// With an arena allocator nothing is given back until the arena is reset.
+#define xpir_vec_free(v) ((void)(xpir_vec_release_((v)->data, (v)->capacity, sizeof *(v)->data, (v)->allocator), (v)->data = NULL, (v)->len = 0, (v)->capacity = 0))
 
 /// Loops over all elements like xpir_vec_foreach, then frees the vec.
 /// Use it for elements that own memory:
@@ -130,13 +145,20 @@
     } \
 } while (0)
 
-/// Creates an independent copy of a vec (shallow: elements are copied as
-/// bytes, so don't use it if the elements own memory, like String).
+/// Creates an independent copy of a vec, using the same allocator as the
+/// original (shallow: elements are copied as bytes, so don't use it if the
+/// elements own memory, like String).
 /// The caller owns the result and must call xpir_vec_free.
-#define xpir_vec_clone(v) ((__typeof__(*(v))){ xpir_vec_dup_((v)->data, (v)->len, sizeof *(v)->data), (v)->len, (v)->len })
+#define xpir_vec_clone(v) ((__typeof__(*(v))){ \
+    .data = xpir_vec_dup_((v)->data, (v)->len, sizeof *(v)->data, _Alignof(__typeof__(*(v)->data)), (v)->allocator), \
+    .len = (v)->len, \
+    .capacity = (v)->len, \
+    .allocator = (v)->allocator })
 
-void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size);
-void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size);
+
+void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size, size_t align, const Allocator* allocator);
+void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size, size_t align, const Allocator* allocator);
+void xpir_vec_release_(void* data, size_t capacity, size_t elem_size, const Allocator* allocator);
 static inline size_t xpir_vec_check_(size_t i, size_t len) {
     assert(i < len);
     (void)len;
@@ -146,7 +168,9 @@ static inline size_t xpir_vec_check_(size_t i, size_t len) {
 #ifdef XPIR_STRIP_PREFIXES
 #define vec(T) xpir_vec(T)
 #define vec_init() xpir_vec_init()
+#define vec_init_in(allocator) xpir_vec_init_in(allocator)
 #define vec_from(VecType, ...) xpir_vec_from(VecType, __VA_ARGS__)
+#define vec_from_in(VecType, allocator, ...) xpir_vec_from_in(VecType, allocator, __VA_ARGS__)
 #define vec_reserve(v, n) xpir_vec_reserve(v, n)
 #define vec_push(v, item) xpir_vec_push(v, item)
 #define vec_pop(v) xpir_vec_pop(v)
