@@ -35,6 +35,12 @@ typedef struct {
 /// Allocators are always passed as `const Allocator*`.
 const Allocator* xpir_allocator_std(void);
 
+/// Returns `allocator`, or the standard allocator if it is NULL.
+/// Used by Vec and String, where NULL means "use malloc".
+static inline const Allocator* xpir_allocator_or_std(const Allocator* allocator) {
+    return allocator != NULL ? allocator : xpir_allocator_std();
+}
+
 #ifdef XPIR_STRIP_PREFIXES
 #define allocator_std xpir_allocator_std
 #endif
