@@ -4,12 +4,8 @@
 #include "xpir/vec.h"
 #include "xpir/arena.h"
 
-typedef vec(int) IntVec;
-typedef vec(Str) StrVec;
-typedef vec(String) StringVec;
-
-static IntVec parse_ints(Str text) {
-    IntVec out = {};
+static vec(int) parse_ints(Str text) {
+    vec(int) out = {};
     while (!str_is_empty(text)) {
         Str part = str_trim(str_chop_by_char(&text, ','));
         int n;
@@ -19,8 +15,8 @@ static IntVec parse_ints(Str text) {
     return out;
 }
 
-static StrVec split_words(Str text, const Allocator* alloc) {
-    StrVec words = vec_init_in(alloc);
+static vec(Str) split_words(Str text, const Allocator* alloc) {
+    vec(Str) words = vec_init_in(alloc);
     while (!str_is_empty(text)) {
         Str word = str_chop_by_char(&text, ' ');
         if (!str_is_empty(word)) vec_push(&words, word);
@@ -28,7 +24,7 @@ static StrVec split_words(Str text, const Allocator* alloc) {
     return words;
 }
 
-static String join(const StrVec* parts, Str sep, const Allocator* alloc) {
+static String join(const vec(Str)* parts, Str sep, const Allocator* alloc) {
     String out = string_new_in(alloc);
     for (size_t i = 0; i < parts->len; i++) {
         if (i > 0) string_push(&out, sep);
@@ -61,21 +57,21 @@ int main(void) {
     vec_foreach(number, &numbers) println("{}", *number);
     vec_free(&numbers);
 
-    IntVec parsed = parse_ints(str_from_cstr("10, 20, x, 30"));
+    vec(int) parsed = parse_ints(str_from_cstr("10, 20, x, 30"));
     print("parsed:");
     vec_foreach(n, &parsed) print(" {}", *n);
     println("");
     vec_free(&parsed);
 
     String text = string_from_cstr("the quick brown fox");
-    StrVec words = split_words(str_from_string(&text), NULL);
-    String joined = join(&words, str_from_cstr("-"), NULL);
+    vec(Str) words = split_words(str_from_string(&text), nullptr);
+    String joined = join(&words, str_from_cstr("-"), nullptr);
     println("{} words, joined: {}", words.len, joined);
     string_free(&joined);
     vec_free(&words);
     string_free(&text);
 
-    StringVec names = {};
+    vec(String) names = {};
     vec_push(&names, name);
     vec_push(&names, string_from_cstr("Ice"));
     vec_foreach(item, &names) println("name: {}", *item);
@@ -86,7 +82,7 @@ int main(void) {
     Allocator alloc = arena_allocator(&arena);
 
     for (int request = 1; request <= 2; request++) {
-        StrVec request_words = split_words(str_from_cstr("arena makes cleanup easy"), &alloc);
+        vec(Str) request_words = split_words(str_from_cstr("arena makes cleanup easy"), &alloc);
         String request_joined = join(&request_words, str_from_cstr("+"), &alloc);
         println("request {}: {} ({} bytes used)", request, request_joined, arena.used);
         arena_reset(&arena);
@@ -94,7 +90,7 @@ int main(void) {
 
     String title = string_from_cstr_in("report", &alloc);
     ArenaMark mark = arena_mark(&arena);
-    StrVec scratch = split_words(str_from_cstr("only needed for a moment"), &alloc);
+    vec(Str) scratch = split_words(str_from_cstr("only needed for a moment"), &alloc);
     println("scratch words: {}, used: {}", scratch.len, arena.used);
     arena_rewind(&arena, mark);
     println("after rewind used: {}, title: {}", arena.used, title);
