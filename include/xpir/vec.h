@@ -15,10 +15,6 @@
 /// All operations take a pointer to the vec.
 #define xpir_vec(T) struct { T* data; size_t len; size_t capacity; const Allocator* allocator; }
 
-/// Creates an empty vec. Allocates nothing. Uses malloc.
-/// Only valid in a declaration: IntVec v = xpir_vec_init();
-#define xpir_vec_init() {}
-
 /// Like xpir_vec_init, but memory comes from `allocator` (nullptr means malloc).
 /// Only valid in a declaration: IntVec v = xpir_vec_init_in(&alloc);
 #define xpir_vec_init_in(allocator) { nullptr, 0, 0, (allocator) }
@@ -165,7 +161,6 @@ static inline size_t xpir_vec_check_(size_t i, [[maybe_unused]] size_t len) {
 
 #ifdef XPIR_STRIP_PREFIXES
 #define vec(T) xpir_vec(T)
-#define vec_init() xpir_vec_init()
 #define vec_init_in(allocator) xpir_vec_init_in(allocator)
 #define vec_from(VecType, ...) xpir_vec_from(VecType, __VA_ARGS__)
 #define vec_from_in(VecType, allocator, ...) xpir_vec_from_in(VecType, allocator, __VA_ARGS__)

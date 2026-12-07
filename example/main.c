@@ -9,7 +9,7 @@ typedef vec(Str) StrVec;
 typedef vec(String) StringVec;
 
 static IntVec parse_ints(Str text) {
-    IntVec out = vec_init();
+    IntVec out = {};
     while (!str_is_empty(text)) {
         Str part = str_trim(str_chop_by_char(&text, ','));
         int n;
@@ -47,7 +47,7 @@ int main(void) {
     println("String: {}, Slice: {}, Pi: {}", name, slice, 3.14);
     println("Braces: {{}} and a char: {}", (char)'x');
 
-    vec(int) numbers = vec_init();
+    vec(int) numbers = {};
     vec_push(&numbers, 1);
     vec_push(&numbers, 2);
     vec_push(&numbers, 3);
@@ -75,7 +75,7 @@ int main(void) {
     vec_free(&words);
     string_free(&text);
 
-    StringVec names = vec_init();
+    StringVec names = {};
     vec_push(&names, name);
     vec_push(&names, string_from_cstr("Ice"));
     vec_foreach(item, &names) println("name: {}", *item);
