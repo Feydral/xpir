@@ -13,7 +13,7 @@
 /// vec and is kept when the vec is freed.
 /// Each use creates a new type, so typedef it once (typedef xpir_vec(int) IntVec;).
 /// All operations take a pointer to the vec.
-#define xpir_vec(T) struct { T* data; size_t len; size_t capacity; const Allocator* allocator; }
+#define xpir_vec(T) struct xpir_vec_##T { T* data; size_t len; size_t capacity; const Allocator* allocator; }
 
 /// Like xpir_vec_init, but memory comes from `allocator` (nullptr means malloc).
 /// Only valid in a declaration: IntVec v = xpir_vec_init_in(&alloc);
