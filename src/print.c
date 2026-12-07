@@ -4,7 +4,7 @@
 
 #include "xpir/print.h"
 
-static void fail(const char* message) {
+[[noreturn]] static void fail(const char* message) {
     fprintf(stderr, "xpir print error: %s\n", message);
     abort();
 }
@@ -46,7 +46,6 @@ void xpir_print_impl(bool newline, size_t count, const PrintArg* args) {
         format = args[0].as.str;
     } else {
         fail("the first argument must be a format string");
-        return;
     }
 
     String out = xpir_string_new();

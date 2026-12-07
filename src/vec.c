@@ -25,7 +25,7 @@ void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_si
 
 void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size, size_t align, const Allocator* allocator) {
     if (count == 0) {
-        return NULL;
+        return nullptr;
     }
     if (elem_size != 0 && count > SIZE_MAX / elem_size) {
         abort();

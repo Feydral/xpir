@@ -12,7 +12,7 @@
 
 static void* checked_realloc(void* p, size_t size) {
     void* result = realloc(p, size);
-    if (result == NULL) {
+    if (result == nullptr) {
         abort();
     }
     return result;
@@ -31,7 +31,7 @@ static bool is_space(char c) {
 // ---------- String ----------
 
 String xpir_string_new(void) {
-    return xpir_string_new_in(NULL);
+    return xpir_string_new_in(nullptr);
 }
 
 String xpir_string_new_in(const Allocator* allocator) {
@@ -39,7 +39,7 @@ String xpir_string_new_in(const Allocator* allocator) {
 }
 
 String xpir_string_with_capacity(size_t capacity) {
-    return xpir_string_with_capacity_in(capacity, NULL);
+    return xpir_string_with_capacity_in(capacity, nullptr);
 }
 
 String xpir_string_with_capacity_in(size_t capacity, const Allocator* allocator) {
@@ -49,7 +49,7 @@ String xpir_string_with_capacity_in(size_t capacity, const Allocator* allocator)
 }
 
 String xpir_string_from(Str slice) {
-    return xpir_string_from_in(slice, NULL);
+    return xpir_string_from_in(slice, nullptr);
 }
 
 String xpir_string_from_in(Str slice, const Allocator* allocator) {
@@ -65,7 +65,7 @@ String xpir_string_from_in(Str slice, const Allocator* allocator) {
 }
 
 String xpir_string_from_cstr(const char* cstr) {
-    return xpir_string_from_cstr_in(cstr, NULL);
+    return xpir_string_from_cstr_in(cstr, nullptr);
 }
 
 String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator) {
@@ -75,7 +75,7 @@ String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator) {
 void xpir_string_free(String* string) {
     const Allocator* allocator = xpir_allocator_or_std(string->allocator);
     allocator->free(allocator->ctx, string->buf, string->capacity);
-    string->buf = NULL;
+    string->buf = nullptr;
     string->len = 0;
     string->capacity = 0;
 }
@@ -104,7 +104,7 @@ void xpir_string_pushf(String* string, const char* fmt, ...) {
     va_start(args, fmt);
     va_copy(args_copy, args);
 
-    int count = vsnprintf(NULL, 0, fmt, args);
+    int count = vsnprintf(nullptr, 0, fmt, args);
     va_end(args);
 
     if (count < 0) {
@@ -187,7 +187,7 @@ bool xpir_string_pop(String* string, char* out) {
     }
 
     string->len--;
-    if (out != NULL) {
+    if (out != nullptr) {
         *out = string->buf[string->len];
     }
     return true;
@@ -245,7 +245,7 @@ char xpir_str_at(Str slice, size_t i) {
 }
 
 char* xpir_str_to_cstr(Str slice) {
-    char* buf = checked_realloc(NULL, slice.len + 1);
+    char* buf = checked_realloc(nullptr, slice.len + 1);
     if (slice.len > 0) {
         memcpy(buf, slice.ptr, slice.len);
     }
@@ -374,7 +374,7 @@ bool xpir_str_find(Str slice, Str needle, size_t* out_index) {
 
     for (size_t i = 0; i + needle.len <= slice.len; i++) {
         if (xpir_str_eq(xpir_str_slice(slice, i, i + needle.len), needle)) {
-            if (out_index != NULL) {
+            if (out_index != nullptr) {
                 *out_index = i;
             }
             return true;
@@ -387,7 +387,7 @@ bool xpir_str_find(Str slice, Str needle, size_t* out_index) {
 bool xpir_str_find_char(Str slice, char c, size_t* out_index) {
     for (size_t i = 0; i < slice.len; i++) {
         if (slice.ptr[i] == c) {
-            if (out_index != NULL) {
+            if (out_index != nullptr) {
                 *out_index = i;
             }
             return true;
@@ -400,7 +400,7 @@ bool xpir_str_find_char(Str slice, char c, size_t* out_index) {
 bool xpir_str_rfind_char(Str slice, char c, size_t* out_index) {
     for (size_t i = slice.len; i > 0; i--) {
         if (slice.ptr[i - 1] == c) {
-            if (out_index != NULL) {
+            if (out_index != nullptr) {
                 *out_index = i - 1;
             }
             return true;
@@ -411,7 +411,7 @@ bool xpir_str_rfind_char(Str slice, char c, size_t* out_index) {
 }
 
 bool xpir_str_contains(Str slice, Str needle) {
-    return xpir_str_find(slice, needle, NULL);
+    return xpir_str_find(slice, needle, nullptr);
 }
 
 size_t xpir_str_count_char(Str slice, char c) {

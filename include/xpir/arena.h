@@ -6,7 +6,7 @@
 
 /// Bump allocator with a fixed size. `base` points to `capacity` allocated
 /// bytes, of which the first `used` are handed out. Allocating moves `used`
-/// forward, nothing is ever freed individually. `base` is NULL when nothing
+/// forward, nothing is ever freed individually. `base` is nullptr when nothing
 /// is allocated.
 /// Pointers returned by the arena stay valid until the arena is reset or freed.
 typedef struct {
@@ -26,7 +26,7 @@ typedef struct {
 /// With a capacity of 0 nothing is allocated.
 /// The caller owns the result and must call xpir_arena_free.
 /// Aborts if the memory cannot be allocated.
-Arena xpir_arena_new(size_t capacity);
+[[nodiscard]] Arena xpir_arena_new(size_t capacity);
 
 /// Frees the arena's memory and resets it to empty.
 /// All pointers handed out by the arena become invalid.
@@ -35,7 +35,7 @@ void xpir_arena_free(Arena* arena);
 
 /// Hands out `size` bytes aligned to `align`. `align` must be a power of two
 /// (asserts). The memory is NOT initialized.
-/// Returns NULL if `size` is 0. Aborts if the arena does not have enough room left.
+/// Returns nullptr if `size` is 0. Aborts if the arena does not have enough room left.
 /// The pointer stays valid until the arena is reset or freed.
 void* xpir_arena_alloc(Arena* arena, size_t size, size_t align);
 
@@ -48,16 +48,16 @@ void xpir_arena_reset(Arena* arena);
 /// Size and alignment are taken from the type. The memory is NOT initialized.
 /// Aborts if the arena does not have enough room left (see xpir_arena_alloc).
 ///     Node* node = xpir_arena_new_item(&arena, Node);
-#define xpir_arena_new_item(arena, T) ((T*) xpir_arena_alloc((arena), sizeof(T), _Alignof(T)))
+#define xpir_arena_new_item(arena, T) ((T*) xpir_arena_alloc((arena), sizeof(T), alignof(T)))
 
 void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size_t align);
 
 /// Allocates space for `n` consecutive `T` in the arena and returns a `T*`.
 /// Size and alignment are taken from the type. The memory is NOT initialized.
-/// Returns NULL if `n` is 0. Aborts if `n * sizeof(T)` overflows or if the
+/// Returns nullptr if `n` is 0. Aborts if `n * sizeof(T)` overflows or if the
 /// arena does not have enough room left (see xpir_arena_alloc).
 ///     int* values = xpir_arena_new_array(&arena, int, 100);
-#define xpir_arena_new_array(arena, T, n) ((T*) xpir_arena_alloc_array_((arena), sizeof(T), (n), _Alignof(T)))
+#define xpir_arena_new_array(arena, T, n) ((T*) xpir_arena_alloc_array_((arena), sizeof(T), (n), alignof(T)))
 
 // -------- ArenaMark --------
 

@@ -4,18 +4,18 @@
 
 /// Allocates `size` bytes aligned to `align` (a power of two).
 /// `size` is greater than 0. The memory is NOT initialized.
-/// Never returns NULL: aborts if the memory cannot be provided.
+/// Never returns nullptr: aborts if the memory cannot be provided.
 typedef void* (*XpirAllocFn)(void* ctx, size_t size, size_t align);
 
 /// Resizes a block from `old_size` to `new_size` bytes and returns the new
 /// block, which may be at a different address. The first
 /// min(old_size, new_size) bytes are kept. `new_size` is greater than 0.
-/// If `ptr` is NULL, `old_size` is 0 and it works like XpirAllocFn.
+/// If `ptr` is nullptr, `old_size` is 0 and it works like XpirAllocFn.
 /// `old_size` and `align` must match the earlier allocation.
-/// Never returns NULL: aborts if the memory cannot be provided.
+/// Never returns nullptr: aborts if the memory cannot be provided.
 typedef void* (*XpirReallocFn)(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align);
 
-/// Gives a block back. `ptr` may be NULL (does nothing). `size` must match
+/// Gives a block back. `ptr` may be nullptr (does nothing). `size` must match
 /// the size of the allocation. An arena ignores it and keeps the memory
 /// until it is reset or freed.
 typedef void (*XpirFreeFn)(void* ctx, void* ptr, size_t size);
@@ -35,10 +35,10 @@ typedef struct {
 /// Allocators are always passed as `const Allocator*`.
 const Allocator* xpir_allocator_std(void);
 
-/// Returns `allocator`, or the standard allocator if it is NULL.
-/// Used by Vec and String, where NULL means "use malloc".
+/// Returns `allocator`, or the standard allocator if it is nullptr.
+/// Used by Vec and String, where nullptr means "use malloc".
 static inline const Allocator* xpir_allocator_or_std(const Allocator* allocator) {
-    return allocator != NULL ? allocator : xpir_allocator_std();
+    return allocator != nullptr ? allocator : xpir_allocator_std();
 }
 
 #ifdef XPIR_STRIP_PREFIXES

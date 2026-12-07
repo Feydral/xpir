@@ -8,13 +8,13 @@
 // ---------- Arena ----------
 
 Arena xpir_arena_new(size_t capacity) {
-    Arena arena = { NULL, 0, capacity };
+    Arena arena = { nullptr, 0, capacity };
     if (capacity == 0) {
         return arena;
     }
 
     arena.base = malloc(capacity);
-    if (arena.base == NULL) {
+    if (arena.base == nullptr) {
         abort();
     }
     return arena;
@@ -22,13 +22,13 @@ Arena xpir_arena_new(size_t capacity) {
 
 void xpir_arena_free(Arena* arena) {
     free(arena->base);
-    *arena = (Arena) { NULL, 0, 0 };
+    *arena = (Arena) { nullptr, 0, 0 };
 }
 
 void* xpir_arena_alloc(Arena* arena, size_t size, size_t align) {
     assert(align != 0 && (align & (align - 1)) == 0);
     if (size == 0) {
-        return NULL;
+        return nullptr;
     }
 
     uintptr_t address = (uintptr_t) arena->base + arena->used;
@@ -76,7 +76,7 @@ static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
 static void* arena_realloc_fn(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align) {
     Arena* arena = ctx;
     assert(new_size > 0);
-    if (ptr == NULL) {
+    if (ptr == nullptr) {
         return xpir_arena_alloc(arena, new_size, align);
     }
     if (new_size <= old_size) {
@@ -94,11 +94,7 @@ static void* arena_realloc_fn(void* ctx, void* ptr, size_t old_size, size_t new_
     return result;
 }
 
-static void arena_free_fn(void* ctx, void* ptr, size_t size) {
-    (void) ctx;
-    (void) ptr;
-    (void) size;
-}
+static void arena_free_fn(void*, void*, size_t) {}
 
 Allocator xpir_arena_allocator(Arena* arena) {
     return (Allocator) { arena_alloc_fn, arena_realloc_fn, arena_free_fn, arena };

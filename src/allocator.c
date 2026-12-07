@@ -4,42 +4,33 @@
 
 #include "xpir/allocator.h"
 
-#define STD_MAX_ALIGN (2 * sizeof(void*))
-
-static void* std_alloc(void* ctx, size_t size, size_t align) {
-    (void) ctx;
-    (void) align;
+static void* std_alloc(void*, size_t size, [[maybe_unused]] size_t align) {
     assert(size > 0);
-    assert(align <= STD_MAX_ALIGN);
+    assert(align <= alignof(max_align_t));
 
     void* result = malloc(size);
-    if (result == NULL) {
+    if (result == nullptr) {
         abort();
     }
     return result;
 }
 
-static void* std_realloc(void* ctx, void* ptr, size_t old_size, size_t new_size, size_t align) {
-    (void) ctx;
-    (void) old_size;
-    (void) align;
+static void* std_realloc(void*, void* ptr, size_t, size_t new_size, [[maybe_unused]] size_t align) {
     assert(new_size > 0);
-    assert(align <= STD_MAX_ALIGN);
+    assert(align <= alignof(max_align_t));
 
     void* result = realloc(ptr, new_size);
-    if (result == NULL) {
+    if (result == nullptr) {
         abort();
     }
     return result;
 }
 
-static void std_free(void* ctx, void* ptr, size_t size) {
-    (void) ctx;
-    (void) size;
+static void std_free(void*, void* ptr, size_t) {
     free(ptr);
 }
 
-static const Allocator std_allocator = { std_alloc, std_realloc, std_free, NULL };
+static const Allocator std_allocator = { std_alloc, std_realloc, std_free, nullptr };
 
 const Allocator* xpir_allocator_std(void) {
     return &std_allocator;

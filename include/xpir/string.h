@@ -1,6 +1,5 @@
 #pragma once
 
-#include <stdbool.h>
 #include <stddef.h>
 
 #include "xpir/allocator.h"
@@ -8,8 +7,8 @@
 /// Owning string. `buf` points to `capacity` allocated bytes, of which the
 /// first `len` are used. NOT null-terminated, by design: always pass the
 /// length along (e.g. printf("%.*s", (int)s.len, s.buf)).
-/// `buf` is NULL when nothing is allocated (empty string).
-/// `allocator` provides the memory. NULL means malloc. It must outlive the
+/// `buf` is nullptr when nothing is allocated (empty string).
+/// `allocator` provides the memory. nullptr means malloc. It must outlive the
 /// string and is kept when the string is freed, cleared or taken.
 typedef struct {
     char* buf;
@@ -33,7 +32,7 @@ typedef bool (*XpirCharPredicate)(char c);
 /// Creates an empty string. Allocates nothing. Uses malloc.
 String xpir_string_new(void);
 
-/// Like xpir_string_new, but memory comes from `allocator` (NULL means malloc).
+/// Like xpir_string_new, but memory comes from `allocator` (nullptr means malloc).
 String xpir_string_new_in(const Allocator* allocator);
 
 /// Creates an empty string with room for at least `capacity` bytes.
@@ -44,18 +43,18 @@ String xpir_string_with_capacity_in(size_t capacity, const Allocator* allocator)
 
 /// Copies the slice's bytes into a new string.
 /// The caller owns the result and must call xpir_string_free.
-String xpir_string_from(Str slice);
+[[nodiscard]] String xpir_string_from(Str slice);
 
 /// Like xpir_string_from, but memory comes from `allocator`.
-String xpir_string_from_in(Str slice, const Allocator* allocator);
+[[nodiscard]] String xpir_string_from_in(Str slice, const Allocator* allocator);
 
 /// Copies a C string (without its '\0') into a new string.
 /// The caller owns the result and must call xpir_string_free.
-/// cstr must not be NULL.
-String xpir_string_from_cstr(const char* cstr);
+/// cstr must not be nullptr.
+[[nodiscard]] String xpir_string_from_cstr(const char* cstr);
 
 /// Like xpir_string_from_cstr, but memory comes from `allocator`.
-String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator);
+[[nodiscard]] String xpir_string_from_cstr_in(const char* cstr, const Allocator* allocator);
 
 /// Frees the string's memory and resets it to empty. Keeps the allocator.
 /// Calling it twice on the same string is harmless.
@@ -82,7 +81,7 @@ void xpir_string_reserve(String* string, size_t capacity);
 
 /// Creates an independent copy of a string, using the same allocator as the original.
 /// The caller owns the result and must call xpir_string_free.
-String xpir_string_clone(const String* string);
+[[nodiscard]] String xpir_string_clone(const String* string);
 
 /// Shortens the string to `new_len`. Does nothing if it is already shorter.
 /// Keeps the allocated memory.
@@ -95,13 +94,13 @@ void xpir_string_remove(String* string, size_t start, size_t end);
 /// `text` must NOT point into the same string.
 void xpir_string_insert(String* string, size_t idx, Str text);
 
-/// Removes the last byte and writes it to `out` (may be NULL).
+/// Removes the last byte and writes it to `out` (may be nullptr).
 /// Returns false if the string is empty.
 bool xpir_string_pop(String* string, char* out);
 
 /// Moves the contents out and leaves `string` empty. Both keep the same allocator.
 /// The caller owns the result and must call xpir_string_free.
-String xpir_string_take(String* string);
+[[nodiscard]] String xpir_string_take(String* string);
 
 // ---------- Str ----------
 
@@ -111,7 +110,7 @@ String xpir_string_take(String* string);
 #define XPIR_STR(lit) { .ptr = "" lit, .len = sizeof("" lit) - 1 }
 
 /// Creates a slice viewing a C string (without its '\0'). Does not copy.
-/// Valid only as long as cstr is alive. cstr must not be NULL.
+/// Valid only as long as cstr is alive. cstr must not be nullptr.
 Str xpir_str_from_cstr(const char* cstr);
 
 /// Creates a slice viewing a string's bytes. Does not copy.
@@ -133,7 +132,7 @@ char xpir_str_at(Str slice, size_t i);
 
 /// Returns a null-terminated copy.
 /// The caller must free() the result.
-char* xpir_str_to_cstr(Str slice);
+[[nodiscard]] char* xpir_str_to_cstr(Str slice);
 
 /// Removes the first `n` bytes from `*slice` and returns them.
 /// If `n` is larger than the length, everything is removed.
@@ -194,14 +193,14 @@ bool xpir_str_ends_with(Str slice, Str suffix);
 /// Returns true if `slice` equals the C string `cstr` (without its '\0').
 bool xpir_str_eq_cstr(Str slice, const char* cstr);
 
-/// Finds the first `needle`. Writes the index to `out_index` (may be NULL).
+/// Finds the first `needle`. Writes the index to `out_index` (may be nullptr).
 /// An empty needle is found at index 0.
 bool xpir_str_find(Str slice, Str needle, size_t* out_index);
 
-/// Finds the first byte `c`. Writes the index to `out_index` (may be NULL).
+/// Finds the first byte `c`. Writes the index to `out_index` (may be nullptr).
 bool xpir_str_find_char(Str slice, char c, size_t* out_index);
 
-/// Finds the last byte `c`. Writes the index to `out_index` (may be NULL).
+/// Finds the last byte `c`. Writes the index to `out_index` (may be nullptr).
 bool xpir_str_rfind_char(Str slice, char c, size_t* out_index);
 
 /// Returns true if `needle` occurs in `slice`.
@@ -222,31 +221,31 @@ int xpir_str_cmp(Str a, Str b);
 /// Parses a decimal integer with optional '+' or '-' sign. The whole slice
 /// must match (no spaces, call trim first). Returns false on bad input or
 /// overflow; `out` is then untouched.
-bool xpir_str_to_llong(Str slice, long long* out);
+[[nodiscard]] bool xpir_str_to_llong(Str slice, long long* out);
 
 /// Like to_llong, but unsigned. No sign allowed.
-bool xpir_str_to_ullong(Str slice, unsigned long long* out);
+[[nodiscard]] bool xpir_str_to_ullong(Str slice, unsigned long long* out);
 
 /// Like to_llong, but fails if the value does not fit into an int.
-bool xpir_str_to_int(Str slice, int* out);
+[[nodiscard]] bool xpir_str_to_int(Str slice, int* out);
 
 /// Like to_ullong, but fails if the value does not fit into an unsigned int.
-bool xpir_str_to_uint(Str slice, unsigned int* out);
+[[nodiscard]] bool xpir_str_to_uint(Str slice, unsigned int* out);
 
 /// Like to_ullong, but fails if the value does not fit into a size_t.
-bool xpir_str_to_size(Str slice, size_t* out);
+[[nodiscard]] bool xpir_str_to_size(Str slice, size_t* out);
 
 /// Parses a decimal floating point number such as "3.14", "-2", "1e5".
 /// The whole slice must match. "inf", "nan", hex floats and leading spaces
 /// are rejected. Returns false on bad input, overflow or more than 63 bytes;
 /// `out` is then untouched.
-bool xpir_str_to_double(Str slice, double* out);
+[[nodiscard]] bool xpir_str_to_double(Str slice, double* out);
 
 /// Like to_double, but fails if the value does not fit into a float.
-bool xpir_str_to_float(Str slice, float* out);
+[[nodiscard]] bool xpir_str_to_float(Str slice, float* out);
 
 /// Parses exactly "true" or "false". Returns false on anything else.
-bool xpir_str_to_bool(Str slice, bool* out);
+[[nodiscard]] bool xpir_str_to_bool(Str slice, bool* out);
 
 #ifdef XPIR_STRIP_PREFIXES
 // ---------- String ----------
