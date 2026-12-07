@@ -55,7 +55,7 @@ void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size
     return xpir_arena_alloc(arena, elem_size * count, align);
 }
 
-// -------- ArenaMark --------
+// ---------- ArenaMark ----------
 
 ArenaMark xpir_arena_mark(const Arena* arena) {
     return (ArenaMark) { arena->used };
@@ -66,7 +66,7 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark) {
     arena->used = mark.used;
 }
 
-// -------- Allocator --------
+// ---------- Allocator ----------
 
 static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
     assert(size > 0);
