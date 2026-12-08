@@ -4,7 +4,7 @@
 
 #include "xpir/allocator.h"
 
-/// Hash map from `K` to `V`. nullptr as `allocator` means malloc, so `= {}` is an empty map.
+/// Hash map from `K` to `V`. Create it with xpir_hashmap_init or xpir_hashmap_init_in.
 /// `K` and `V` must each be a single name, like `T` in xpir_vec.
 #define xpir_hashmap(K, V) struct xpir_hashmap_##K##_##V { \
     struct xpir_hashmap_entry_##K##_##V { K key; V value; }* entries; \
@@ -13,11 +13,15 @@
     size_t* slots; \
     size_t slot_count; \
     const Allocator* allocator; \
+    size_t (*hash)(const void* key); \
+    bool (*eq)(const void* a, const void* b); \
 }
 
-/// Initializer for an empty map using `allocator`, which must outlive the map.
-/// Outside a declaration, add a cast: m = (xpir_hashmap(Str, int)) xpir_hashmap_init_in(&a);
-#define xpir_hashmap_init_in(allocator) { nullptr, 0, 0, nullptr, 0, (allocator) }
+/// Initializer for an empty map using malloc. `hash` and `eq` work on pointers to keys.
+#define xpir_hashmap_init(hash, eq) xpir_hashmap_init_in((hash), (eq), nullptr)
+
+/// Like xpir_hashmap_init, but memory comes from `allocator`, which must outlive the map.
+#define xpir_hashmap_init_in(hash, eq, allocator) { nullptr, 0, 0, nullptr, 0, (allocator), (hash), (eq) }
 
 /// Frees the memory and empties the map. It keeps its allocator and can be reused.
 /// Does not free what the keys and values own.
@@ -30,6 +34,7 @@ void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, si
 
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
-#define hashmap_init_in(allocator) xpir_hashmap_init_in(allocator)
+#define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
+#define hashmap_init_in(hash, eq, allocator) xpir_hashmap_init_in(hash, eq, allocator)
 #define hashmap_free(m) xpir_hashmap_free(m)
 #endif
