@@ -20,3 +20,13 @@ size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t*
     return i;
 }
 
+void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
+    if (slot_count == 0) {
+        return nullptr;
+    }
+    size_t slot = slots[xpir_hashmap_probe_(entries, entry_size, slots, slot_count, key, hash, eq)];
+    if (slot == 0) {
+        return nullptr;
+    }
+    return (char*)entries + (slot - 1) * entry_size + value_offset;
+}

@@ -30,12 +30,19 @@
     (m)->entries = nullptr, (m)->len = 0, (m)->capacity = 0, \
     (m)->slots = nullptr, (m)->slot_count = 0))
 
+/// Returns a pointer to the value of `key_`, or nullptr if it is not there.
+#define xpir_hashmap_get(m, key_) ((typeof(&(m)->entries->value)) xpir_hashmap_get_( \
+    (m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), (m)->slots, (m)->slot_count, \
+    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq))
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
 #define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
 #define hashmap_init_in(hash, eq, allocator) xpir_hashmap_init_in(hash, eq, allocator)
 #define hashmap_free(m) xpir_hashmap_free(m)
+#define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #endif
