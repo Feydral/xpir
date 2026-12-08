@@ -110,9 +110,13 @@ bool xpir_string_pop(String* string, char* out);
 
 // ---------- Str ----------
 
-/// Initializer for a Str from a string literal, also usable for statics.
-/// As an expression, add a cast: (Str) XPIR_STR("hi")
-#define XPIR_STR(lit) { .ptr = "" lit, .len = sizeof("" lit) - 1 }
+/// Str expression from a string literal.
+/// For static or global initializers use XPIR_STR_INIT.
+#define XPIR_STR(lit) ((Str) XPIR_STR_INIT(lit))
+
+/// Brace initializer for a Str from a string literal.
+/// Only valid in initializers, including static and global ones.
+#define XPIR_STR_INIT(lit) { .ptr = "" lit, .len = sizeof("" lit) - 1 }
 
 /// Views a C string without its '\0', no copy.
 /// `cstr` must not be nullptr and must outlive the slice.
@@ -299,6 +303,7 @@ int xpir_str_cmp(Str a, Str b);
 
 // ---------- Str ----------
 #define STR(lit) XPIR_STR(lit)
+#define STR_INIT(lit) XPIR_STR_INIT(lit)
 #define str_eq xpir_str_eq
 #define str_is_empty xpir_str_is_empty
 #define str_at xpir_str_at
