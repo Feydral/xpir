@@ -31,6 +31,7 @@
     (m)->slots = nullptr, (m)->slot_count = 0))
 
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
+size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
