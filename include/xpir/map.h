@@ -15,6 +15,11 @@
     const Allocator* allocator; \
 }
 
+/// Initializer for an empty map using `allocator`, which must outlive the map.
+/// Outside a declaration, add a cast: m = (xpir_hashmap(Str, int)) xpir_hashmap_init_in(&a);
+#define xpir_hashmap_init_in(allocator) { nullptr, 0, 0, nullptr, 0, (allocator) }
+
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
+#define hashmap_init_in(allocator) xpir_hashmap_init_in(allocator)
 #endif
