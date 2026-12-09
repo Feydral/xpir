@@ -40,6 +40,35 @@ void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, siz
     }
 }
 
+bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
+    if (slot_count == 0) {
+        return false;
+    }
+    size_t mask = slot_count - 1;
+    size_t hole = xpir_hashmap_probe_(entries, entry_size, slots, slot_count, key, hash, eq);
+    if (slots[hole] == 0) {
+        return false;
+    }
+    size_t index = slots[hole] - 1;
+
+    for (size_t i = (hole + 1) & mask; slots[i] != 0; i = (i + 1) & mask) {
+        size_t home = hash((const char*)entries + (slots[i] - 1) * entry_size) & mask;
+        if (((i - home) & mask) >= ((i - hole) & mask)) {
+            slots[hole] = slots[i];
+            hole = i;
+        }
+    }
+    slots[hole] = 0;
+
+    size_t last = --*len;
+    if (index != last) {
+        char* moved = (char*)entries + last * entry_size;
+        slots[xpir_hashmap_probe_(entries, entry_size, slots, slot_count, moved, hash, eq)] = index + 1;
+        memcpy((char*)entries + index * entry_size, moved, entry_size);
+    }
+    return true;
+}
+
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
     if (slot_count == 0) {
         return nullptr;

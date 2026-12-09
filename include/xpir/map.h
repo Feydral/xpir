@@ -50,6 +50,11 @@
     } \
 } while (0)
 
+/// Removes the key. Returns false if it was not there. Moves the last entry into the gap.
+#define xpir_hashmap_remove(m, key_) xpir_hashmap_remove_( \
+    (m)->entries, sizeof *(m)->entries, &(m)->len, (m)->slots, (m)->slot_count, \
+    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq)
+
 /// Returns a pointer to the value of `key_`, or nullptr if it is not there.
 #define xpir_hashmap_get(m, key_) ((typeof(&(m)->entries->value)) xpir_hashmap_get_( \
     (m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), (m)->slots, (m)->slot_count, \
@@ -58,6 +63,7 @@
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
+bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 #ifdef XPIR_STRIP_PREFIXES
@@ -66,5 +72,6 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 #define hashmap_init_in(hash, eq, allocator) xpir_hashmap_init_in(hash, eq, allocator)
 #define hashmap_free(m) xpir_hashmap_free(m)
 #define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
+#define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #endif
