@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "xpir/map.h"
+#include "xpir/string.h"
 
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator) {
     const Allocator* a = xpir_allocator_or_std(allocator);
@@ -78,4 +79,20 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
         return nullptr;
     }
     return (char*)entries + (slot - 1) * entry_size + value_offset;
+}
+
+// ---------- Key functions ----------
+
+size_t xpir_hash_str(const void* key) {
+    const Str* str = key;
+    uint64_t hash = 14695981039346656037u;
+    for (size_t i = 0; i < str->len; i++) {
+        hash ^= (unsigned char)str->ptr[i];
+        hash *= 1099511628211u;
+    }
+    return (size_t)hash;
+}
+
+bool xpir_eq_str(const void* a, const void* b) {
+    return xpir_str_eq(*(const Str*)a, *(const Str*)b);
 }
