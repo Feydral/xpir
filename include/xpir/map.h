@@ -60,6 +60,10 @@
     (m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), (m)->slots, (m)->slot_count, \
     &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq))
 
+/// Loops over all entries, `it` points to the current one (`it->key`, `it->value`).
+/// Don't add or remove entries inside the loop.
+#define xpir_hashmap_foreach(it, m) for (typeof(*(m)->entries)* it = (m)->entries; it && it < (m)->entries + (m)->len; it++)
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
@@ -74,4 +78,5 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 #define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
 #define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
+#define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 #endif
