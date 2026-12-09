@@ -84,6 +84,11 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 size_t xpir_hash_str(const void* key);
 bool xpir_eq_str(const void* a, const void* b);
 
+/// Same for String keys. The map does not own them: free each key yourself,
+/// e.g. with xpir_hashmap_free_each.
+size_t xpir_hash_string(const void* key);
+bool xpir_eq_string(const void* a, const void* b);
+
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
 #define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
@@ -94,4 +99,10 @@ bool xpir_eq_str(const void* a, const void* b);
 #define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
+
+// ---------- Key functions ----------
+#define hash_str xpir_hash_str
+#define eq_str xpir_eq_str
+#define hash_string xpir_hash_string
+#define eq_string xpir_eq_string
 #endif

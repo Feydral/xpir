@@ -96,3 +96,12 @@ size_t xpir_hash_str(const void* key) {
 bool xpir_eq_str(const void* a, const void* b) {
     return xpir_str_eq(*(const Str*)a, *(const Str*)b);
 }
+
+size_t xpir_hash_string(const void* key) {
+    Str str = xpir_str_from_string(key);
+    return xpir_hash_str(&str);
+}
+
+bool xpir_eq_string(const void* a, const void* b) {
+    return xpir_str_eq(xpir_str_from_string(a), xpir_str_from_string(b));
+}
