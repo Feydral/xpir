@@ -32,6 +32,12 @@
     (m)->entries = nullptr, (m)->len = 0, (m)->capacity = 0, \
     (m)->slots = nullptr, (m)->slot_count = 0))
 
+/// Like xpir_hashmap_foreach, then frees the map. Don't `break` or `return` inside.
+///     xpir_hashmap_free_each(e, &names) { xpir_string_free(&e->key); }
+#define xpir_hashmap_free_each(it, m) \
+    for (int xpir_once_ = 1; xpir_once_; xpir_once_ = 0, xpir_hashmap_free(m)) \
+        xpir_hashmap_foreach(it, m)
+
 /// Inserts the pair, or replaces the value if the key exists (the old key is kept).
 #define xpir_hashmap_insert(m, key_, value_) do { \
     typeof((m)->entries->key) xpir_key_ = (key_); \
@@ -75,6 +81,7 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 #define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
 #define hashmap_init_in(hash, eq, allocator) xpir_hashmap_init_in(hash, eq, allocator)
 #define hashmap_free(m) xpir_hashmap_free(m)
+#define hashmap_free_each(it, m) xpir_hashmap_free_each(it, m)
 #define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
 #define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
