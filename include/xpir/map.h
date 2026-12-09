@@ -78,14 +78,14 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 
 // ---------- Key functions ----------
 
-/// Ready-made `hash` and `eq` for xpir_hashmap_init. They take pointers to keys.
-/// Str keys are not copied, their bytes must outlive the map.
+/// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
+/// Does not copy the keys, so the bytes must outlive the map.
 ///     xpir_hashmap(Str, int) m = xpir_hashmap_init(xpir_hash_str, xpir_eq_str);
 size_t xpir_hash_str(const void* key);
 bool xpir_eq_str(const void* a, const void* b);
 
-/// Same for String keys. The map does not own them: free each key yourself,
-/// e.g. with xpir_hashmap_free_each.
+/// Like xpir_hash_str and xpir_eq_str, but for String keys.
+/// Does not free the keys, use xpir_hashmap_free_each for that.
 size_t xpir_hash_string(const void* key);
 bool xpir_eq_string(const void* a, const void* b);
 
