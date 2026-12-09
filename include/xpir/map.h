@@ -1,7 +1,9 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdint.h>
 
+#include "xpir/vec.h"
 #include "xpir/allocator.h"
 
 /// Hash map from `K` to `V`. Create it with xpir_hashmap_init or xpir_hashmap_init_in.
@@ -30,6 +32,24 @@
     (m)->entries = nullptr, (m)->len = 0, (m)->capacity = 0, \
     (m)->slots = nullptr, (m)->slot_count = 0))
 
+/// Inserts the pair, or replaces the value if the key exists (the old key is kept).
+#define xpir_hashmap_insert(m, key_, value_) do { \
+    typeof((m)->entries->key) xpir_key_ = (key_); \
+    typeof((m)->entries->value) xpir_value_ = (value_); \
+    typeof((m)->entries->value)* xpir_found_ = xpir_hashmap_get(m, xpir_key_); \
+    if (xpir_found_ != nullptr) { \
+        *xpir_found_ = xpir_value_; \
+    } else { \
+        if ((m)->len == (m)->capacity) { \
+            (m)->entries = xpir_vec_grow_((m)->entries, &(m)->capacity, (m)->len + 1, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), (m)->allocator); \
+        } \
+        (m)->entries[(m)->len].key = xpir_key_; \
+        (m)->entries[(m)->len].value = xpir_value_; \
+        (m)->len++; \
+        xpir_hashmap_index_((m)->entries, sizeof *(m)->entries, (m)->len, &(m)->slots, &(m)->slot_count, (m)->hash, (m)->eq, (m)->allocator); \
+    } \
+} while (0)
+
 /// Returns a pointer to the value of `key_`, or nullptr if it is not there.
 #define xpir_hashmap_get(m, key_) ((typeof(&(m)->entries->value)) xpir_hashmap_get_( \
     (m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), (m)->slots, (m)->slot_count, \
@@ -37,6 +57,7 @@
 
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 #ifdef XPIR_STRIP_PREFIXES
@@ -44,5 +65,6 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
 #define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
 #define hashmap_init_in(hash, eq, allocator) xpir_hashmap_init_in(hash, eq, allocator)
 #define hashmap_free(m) xpir_hashmap_free(m)
+#define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #endif

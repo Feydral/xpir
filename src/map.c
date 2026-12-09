@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "xpir/map.h"
 
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator) {
@@ -18,6 +20,24 @@ size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t*
         i = (i + 1) & mask;
     }
     return i;
+}
+
+void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator) {
+    size_t first = len - 1;
+    if (len > *slot_count / 4 * 3) {
+        const Allocator* a = xpir_allocator_or_std(allocator);
+        size_t new_count = *slot_count == 0 ? 8 : *slot_count * 2;
+        a->free(a->ctx, *slots, *slot_count * sizeof **slots);
+        *slots = a->alloc(a->ctx, new_count * sizeof **slots, alignof(size_t));
+        memset(*slots, 0, new_count * sizeof **slots);
+        *slot_count = new_count;
+        first = 0;
+    }
+    for (size_t i = first; i < len; i++) {
+        const void* key = (const char*)entries + i * entry_size;
+        size_t slot = xpir_hashmap_probe_(entries, entry_size, *slots, *slot_count, key, hash, eq);
+        (*slots)[slot] = i + 1;
+    }
 }
 
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
