@@ -81,8 +81,6 @@ void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, c
     return (char*)entries + (slot - 1) * entry_size + value_offset;
 }
 
-// ---------- Key functions ----------
-
 size_t xpir_hash_str(const void* key) {
     const Str* str = key;
     uint64_t hash = 14695981039346656037u;

@@ -18,8 +18,6 @@ typedef struct {
     size_t used;
 } ArenaMark;
 
-// ---------- Arena ----------
-
 /// Creates an arena of `capacity` bytes (0 allocates nothing). Aborts on failure.
 /// The caller must call xpir_arena_free.
 [[nodiscard]] Arena xpir_arena_new(size_t capacity);
@@ -46,8 +44,6 @@ void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size
 ///     int* values = xpir_arena_new_array(&arena, int, 100);
 #define xpir_arena_new_array(arena, T, n) ((T*) xpir_arena_alloc_array_((arena), sizeof(T), (n), alignof(T)))
 
-// ---------- ArenaMark ----------
-
 /// Returns the current position of the arena. Does not allocate.
 /// Pass it to xpir_arena_rewind later.
 ArenaMark xpir_arena_mark(const Arena* arena);
@@ -56,14 +52,11 @@ ArenaMark xpir_arena_mark(const Arena* arena);
 /// Newer marks become invalid. Asserts if `mark` is past the current position.
 void xpir_arena_rewind(Arena* arena, ArenaMark mark);
 
-// ---------- Allocator ----------
-
 /// Returns an allocator using `arena`, which must stay at the same address.
 /// Keep both alive while in use. Freeing through it does nothing.
 Allocator xpir_arena_allocator(Arena* arena);
 
 #ifdef XPIR_STRIP_PREFIXES
-// ---------- Arena ----------
 #define arena_new xpir_arena_new
 #define arena_free xpir_arena_free
 #define arena_alloc xpir_arena_alloc
@@ -71,10 +64,8 @@ Allocator xpir_arena_allocator(Arena* arena);
 #define arena_new_item(arena, T) xpir_arena_new_item(arena, T)
 #define arena_new_array(arena, T, n) xpir_arena_new_array(arena, T, n)
 
-// ---------- ArenaMark ----------
 #define arena_mark xpir_arena_mark
 #define arena_rewind xpir_arena_rewind
 
-// ---------- Allocator ----------
 #define arena_allocator xpir_arena_allocator
 #endif

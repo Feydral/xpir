@@ -7,8 +7,6 @@
 
 #include "xpir/allocator.h"
 
-// ---------- Vec ----------
-
 /// Growable array of `T`. nullptr as `allocator` means malloc, so `= {}` is an empty vec.
 /// Same `T` means same type (C23, e.g. GCC 15), no typedef needed. `T` must be a
 /// single name: typedef `char*`, `unsigned int` or nested vecs first.
@@ -143,8 +141,6 @@
     .len = (v)->len, \
     .capacity = (v)->len, \
     .allocator = (v)->allocator })
-
-// ---------- Internal ----------
 
 void* xpir_vec_grow_(void* data, size_t* capacity, size_t wanted, size_t elem_size, size_t align, const Allocator* allocator);
 void* xpir_vec_dup_(const void* src, size_t count, size_t elem_size, size_t align, const Allocator* allocator);

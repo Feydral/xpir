@@ -4,8 +4,6 @@
 
 #include "xpir/string.h"
 
-// ---------- PrintArg ----------
-
 /// Type of a print argument.
 /// Selects the member of PrintArg.as that is set.
 typedef enum {
@@ -71,8 +69,6 @@ static inline PrintArg xpir_arg_string(String v) { return xpir_arg_str(xpir_str_
     default: xpir_arg_ptr \
 )(x)
 
-// ---------- Macro helpers ----------
-
 /// Counts its arguments (1 to 12).
 /// Helper for xpir_print.
 #define XPIR_COUNT(...) XPIR_COUNT_(__VA_ARGS__, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
@@ -101,8 +97,6 @@ static inline PrintArg xpir_arg_string(String v) { return xpir_arg_str(xpir_str_
 /// Applies XPIR_ARG to each argument.
 /// Supports 1 to 12 arguments.
 #define XPIR_MAP(...) XPIR_CAT(XPIR_MAP_, XPIR_COUNT(__VA_ARGS__))(__VA_ARGS__)
-
-// ---------- Print ----------
 
 /// Backend of xpir_print and xpir_println, don't call it directly.
 /// `args[0]` is the format string, `count` includes it.

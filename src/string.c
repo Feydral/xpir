@@ -28,8 +28,6 @@ static bool is_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }
 
-// ---------- String ----------
-
 String xpir_string_new(void) {
     return xpir_string_new_in(nullptr);
 }
@@ -198,8 +196,6 @@ String xpir_string_take(String* string) {
     *string = xpir_string_new_in(taken.allocator);
     return taken;
 }
-
-// ---------- Str ----------
 
 Str xpir_str_from_cstr(const char* cstr) {
     return (Str) { cstr, strlen(cstr) };

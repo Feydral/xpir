@@ -5,8 +5,6 @@
 
 #include "xpir/arena.h"
 
-// ---------- Arena ----------
-
 Arena xpir_arena_new(size_t capacity) {
     Arena arena = { nullptr, 0, capacity };
     if (capacity == 0) {
@@ -55,8 +53,6 @@ void* xpir_arena_alloc_array_(Arena* arena, size_t elem_size, size_t count, size
     return xpir_arena_alloc(arena, elem_size * count, align);
 }
 
-// ---------- ArenaMark ----------
-
 ArenaMark xpir_arena_mark(const Arena* arena) {
     return (ArenaMark) { arena->used };
 }
@@ -65,8 +61,6 @@ void xpir_arena_rewind(Arena* arena, ArenaMark mark) {
     assert(mark.used <= arena->used);
     arena->used = mark.used;
 }
-
-// ---------- Allocator ----------
 
 static void* arena_alloc_fn(void* ctx, size_t size, size_t align) {
     assert(size > 0);

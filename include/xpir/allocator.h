@@ -2,8 +2,6 @@
 
 #include <stddef.h>
 
-// ---------- Allocator ----------
-
 /// Returns `size` (> 0) uninitialized bytes aligned to `align` (a power of two).
 /// Never returns nullptr, aborts on failure.
 typedef void* (*XpirAllocFn)(void* ctx, size_t size, size_t align);

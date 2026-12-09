@@ -4,8 +4,6 @@
 
 #include "xpir/allocator.h"
 
-// ---------- Types ----------
-
 /// Owning string, NOT null-terminated. nullptr as `allocator` means malloc.
 /// The allocator must outlive the string.
 typedef struct {
@@ -25,8 +23,6 @@ typedef struct {
 /// Test on a single byte.
 /// Used by chop_while, all and any.
 typedef bool (*XpirCharPredicate)(char c);
-
-// ---------- String ----------
 
 /// Creates an empty string using malloc.
 /// Allocates nothing yet.
@@ -107,8 +103,6 @@ bool xpir_string_pop(String* string, char* out);
 /// Moves the contents out and leaves `string` empty, with the same allocator.
 /// The caller must call xpir_string_free on the result.
 [[nodiscard]] String xpir_string_take(String* string);
-
-// ---------- Str ----------
 
 /// Str expression from a string literal.
 /// For static or global initializers use XPIR_STR_INIT.
@@ -279,7 +273,6 @@ int xpir_str_cmp(Str a, Str b);
 [[nodiscard]] bool xpir_str_to_bool(Str slice, bool* out);
 
 #ifdef XPIR_STRIP_PREFIXES
-// ---------- String ----------
 #define string_new xpir_string_new
 #define string_new_in xpir_string_new_in
 #define string_with_capacity xpir_string_with_capacity
@@ -301,7 +294,6 @@ int xpir_str_cmp(Str a, Str b);
 #define string_pop xpir_string_pop
 #define string_take xpir_string_take
 
-// ---------- Str ----------
 #define STR(lit) XPIR_STR(lit)
 #define STR_INIT(lit) XPIR_STR_INIT(lit)
 #define str_eq xpir_str_eq

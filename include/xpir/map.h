@@ -76,8 +76,6 @@ void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, siz
 bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
-// ---------- Key functions ----------
-
 /// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
 /// Does not copy the keys, so the bytes must outlive the map.
 ///     xpir_hashmap(Str, int) m = xpir_hashmap_init(xpir_hash_str, xpir_eq_str);
@@ -113,7 +111,6 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 
-// ---------- Key functions ----------
 #define hash_str xpir_hash_str
 #define eq_str xpir_eq_str
 #define hash_string xpir_hash_string
