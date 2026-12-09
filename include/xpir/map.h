@@ -89,6 +89,19 @@ bool xpir_eq_str(const void* a, const void* b);
 size_t xpir_hash_string(const void* key);
 bool xpir_eq_string(const void* a, const void* b);
 
+/// Ready-made `hash` and `eq` for integer keys, named by their size in bits: u8, u16, u32 and u64.
+/// The sign does not matter, so xpir_hash_u32 also fits int, int32_t, enums and so on.
+/// Pointers, size_t and uintptr_t fit u64 on 64-bit platforms.
+///     xpir_hashmap(int, Str) m = xpir_hashmap_init(xpir_hash_u32, xpir_eq_u32);
+size_t xpir_hash_u8(const void* key);
+bool xpir_eq_u8(const void* a, const void* b);
+size_t xpir_hash_u16(const void* key);
+bool xpir_eq_u16(const void* a, const void* b);
+size_t xpir_hash_u32(const void* key);
+bool xpir_eq_u32(const void* a, const void* b);
+size_t xpir_hash_u64(const void* key);
+bool xpir_eq_u64(const void* a, const void* b);
+
 #ifdef XPIR_STRIP_PREFIXES
 #define hashmap(K, V) xpir_hashmap(K, V)
 #define hashmap_init(hash, eq) xpir_hashmap_init(hash, eq)
@@ -105,4 +118,12 @@ bool xpir_eq_string(const void* a, const void* b);
 #define eq_str xpir_eq_str
 #define hash_string xpir_hash_string
 #define eq_string xpir_eq_string
+#define hash_u8 xpir_hash_u8
+#define eq_u8 xpir_eq_u8
+#define hash_u16 xpir_hash_u16
+#define eq_u16 xpir_eq_u16
+#define hash_u32 xpir_hash_u32
+#define eq_u32 xpir_eq_u32
+#define hash_u64 xpir_hash_u64
+#define eq_u64 xpir_eq_u64
 #endif

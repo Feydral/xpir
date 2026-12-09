@@ -105,3 +105,25 @@ size_t xpir_hash_string(const void* key) {
 bool xpir_eq_string(const void* a, const void* b) {
     return xpir_str_eq(xpir_str_from_string(a), xpir_str_from_string(b));
 }
+
+static size_t mix(uint64_t x) {
+    x += 0x9e3779b97f4a7c15u;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebu;
+    return (size_t)(x ^ (x >> 31));
+}
+
+#define DEFINE_INT_KEY_FUNCTIONS(name, type) \
+    size_t xpir_hash_##name(const void* key) { \
+        type value; \
+        memcpy(&value, key, sizeof value); \
+        return mix(value); \
+    } \
+    bool xpir_eq_##name(const void* a, const void* b) { \
+        return memcmp(a, b, sizeof(type)) == 0; \
+    }
+
+DEFINE_INT_KEY_FUNCTIONS(u8, uint8_t)
+DEFINE_INT_KEY_FUNCTIONS(u16, uint16_t)
+DEFINE_INT_KEY_FUNCTIONS(u32, uint32_t)
+DEFINE_INT_KEY_FUNCTIONS(u64, uint64_t)
