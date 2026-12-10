@@ -73,6 +73,9 @@
 /// Returns true if `key_` is in the map.
 #define xpir_hashmap_contains(m, key_) (xpir_hashmap_get(m, key_) != nullptr)
 
+/// Returns true if the map has no entries.
+#define xpir_hashmap_is_empty(m) ((m)->len == 0)
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
@@ -114,6 +117,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 #define hashmap_contains(m, key) xpir_hashmap_contains(m, key)
+#define hashmap_is_empty(m) xpir_hashmap_is_empty(m)
 
 #define hash_str xpir_hash_str
 #define eq_str xpir_eq_str
