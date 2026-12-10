@@ -76,11 +76,15 @@
 /// Returns true if the map has no entries.
 #define xpir_hashmap_is_empty(m) ((m)->len == 0)
 
+/// Removes all entries but keeps the memory. Does not free what the keys and values own.
+#define xpir_hashmap_clear(m) ((void)(xpir_hashmap_clear_((m)->slots, (m)->slot_count), (m)->len = 0))
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
 bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+void xpir_hashmap_clear_(size_t* slots, size_t slot_count);
 
 /// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
 /// Does not copy the keys, so the bytes must outlive the map.
@@ -118,6 +122,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 #define hashmap_contains(m, key) xpir_hashmap_contains(m, key)
 #define hashmap_is_empty(m) xpir_hashmap_is_empty(m)
+#define hashmap_clear(m) xpir_hashmap_clear(m)
 
 #define hash_str xpir_hash_str
 #define eq_str xpir_eq_str
