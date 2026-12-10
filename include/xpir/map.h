@@ -66,6 +66,9 @@
     (m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), (m)->slots, (m)->slot_count, \
     &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq))
 
+/// The value of `key_`, or `fallback` if it is not there.
+#define xpir_hashmap_get_or(m, key_, fallback) (*(typeof(&(m)->entries->value)) xpir_hashmap_or_( xpir_hashmap_get(m, key_), &(typeof((m)->entries->value)){ (fallback) }))
+
 /// Loops over all entries, `it` points to the current one (`it->key`, `it->value`).
 /// Don't add or remove entries inside the loop.
 #define xpir_hashmap_foreach(it, m) for (typeof(*(m)->entries)* it = (m)->entries; it && it < (m)->entries + (m)->len; it++)
@@ -91,6 +94,9 @@ void xpir_hashmap_clear_(size_t* slots, size_t slot_count);
 static inline void* xpir_hashmap_check_(void* value) {
     assert(value != nullptr);
     return value;
+}
+static inline void* xpir_hashmap_or_(void* value, void* fallback) {
+    return value != nullptr ? value : fallback;
 }
 
 /// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
@@ -126,6 +132,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
 #define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
+#define hashmap_get_or(m, key, fallback) xpir_hashmap_get_or(m, key, fallback)
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 #define hashmap_contains(m, key) xpir_hashmap_contains(m, key)
 #define hashmap_is_empty(m) xpir_hashmap_is_empty(m)
