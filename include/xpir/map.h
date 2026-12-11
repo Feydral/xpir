@@ -47,7 +47,14 @@
 /// Removes the key. Returns false if it was not there. Moves the last entry into the gap.
 #define xpir_hashmap_remove(m, key_) xpir_hashmap_remove_( \
     (m)->entries, sizeof *(m)->entries, &(m)->len, (m)->slots, (m)->slot_count, \
-    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq)
+    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq, nullptr)
+
+/// Like xpir_hashmap_remove, but copies the removed entry (key and value) to `*out`.
+///     typeof(*names.entries) e;
+///     if (xpir_hashmap_take(&names, id, &e)) { xpir_string_free(&e.value); }
+#define xpir_hashmap_take(m, key_, out) xpir_hashmap_remove_( \
+    (m)->entries, sizeof *(m)->entries, &(m)->len, (m)->slots, (m)->slot_count, \
+    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq, (typeof((m)->entries)){ (out) })
 
 /// Returns a pointer to the value of `key_`, or nullptr if it is not there.
 #define xpir_hashmap_get(m, key_) ((typeof(&(m)->entries->value)) xpir_hashmap_get_( \
@@ -86,7 +93,7 @@
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
-bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), void* out);
 void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_clear_(size_t* slots, size_t slot_count);
 static inline void* xpir_hashmap_check_(void* value) {
@@ -130,6 +137,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_free_each(it, m) xpir_hashmap_free_each(it, m)
 #define hashmap_insert(m, key, value) xpir_hashmap_insert(m, key, value)
 #define hashmap_remove(m, key) xpir_hashmap_remove(m, key)
+#define hashmap_take(m, key, out) xpir_hashmap_take(m, key, out)
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #define hashmap_get_or(m, key, fallback) xpir_hashmap_get_or(m, key, fallback)
 #define hashmap_entry(m, key, inserted) xpir_hashmap_entry(m, key, inserted)
