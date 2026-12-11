@@ -40,20 +40,8 @@
 
 /// Inserts the pair, or replaces the value if the key exists (the old key is kept).
 #define xpir_hashmap_insert(m, key_, value_) do { \
-    typeof((m)->entries->key) xpir_key_ = (key_); \
     typeof((m)->entries->value) xpir_value_ = (value_); \
-    typeof((m)->entries->value)* xpir_found_ = xpir_hashmap_get(m, xpir_key_); \
-    if (xpir_found_ != nullptr) { \
-        *xpir_found_ = xpir_value_; \
-    } else { \
-        if ((m)->len == (m)->capacity) { \
-            (m)->entries = xpir_vec_grow_((m)->entries, &(m)->capacity, (m)->len + 1, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), (m)->allocator); \
-        } \
-        (m)->entries[(m)->len].key = xpir_key_; \
-        (m)->entries[(m)->len].value = xpir_value_; \
-        (m)->len++; \
-        xpir_hashmap_index_((m)->entries, sizeof *(m)->entries, (m)->len, &(m)->slots, &(m)->slot_count, (m)->hash, (m)->eq, (m)->allocator); \
-    } \
+    *xpir_hashmap_entry(m, key_, nullptr) = xpir_value_; \
 } while (0)
 
 /// Removes the key. Returns false if it was not there. Moves the last entry into the gap.
