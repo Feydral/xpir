@@ -184,9 +184,3 @@ DEFINE_INT_KEY_FUNCTIONS(u8, uint8_t)
 DEFINE_INT_KEY_FUNCTIONS(u16, uint16_t)
 DEFINE_INT_KEY_FUNCTIONS(u32, uint32_t)
 DEFINE_INT_KEY_FUNCTIONS(u64, uint64_t)
-
-void xpir_hashmap_clear_(size_t* slots, size_t slot_count) {
-    if (slot_count != 0) {
-        memset(slots, 0, slot_count * sizeof *slots);
-    }
-}
