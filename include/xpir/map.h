@@ -100,6 +100,18 @@
     xpir_hashmap_reserve_slots_((m)->entries, sizeof *(m)->entries, (m)->len, &(m)->slots, &(m)->slot_count, xpir_want_, (m)->hash, (m)->eq, (m)->allocator); \
 } while (0)
 
+/// Shallow copy using the same allocator. The caller must call xpir_hashmap_free.
+/// Don't use it if the keys or values own memory, like String.
+#define xpir_hashmap_clone(m) ((typeof(*(m))){ \
+    .entries = xpir_vec_dup_((m)->entries, (m)->len, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), (m)->allocator), \
+    .len = (m)->len, \
+    .capacity = (m)->len, \
+    .slots = xpir_vec_dup_((m)->slots, (m)->slot_count, sizeof *(m)->slots, alignof(size_t), (m)->allocator), \
+    .slot_count = (m)->slot_count, \
+    .allocator = (m)->allocator, \
+    .hash = (m)->hash, \
+    .eq = (m)->eq })
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
@@ -158,6 +170,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_clear(m) xpir_hashmap_clear(m)
 #define hashmap_at(m, key) xpir_hashmap_at(m, key)
 #define hashmap_reserve(m, n) xpir_hashmap_reserve(m, n)
+#define hashmap_clone(m) xpir_hashmap_clone(m)
 
 #define hash_str xpir_hash_str
 #define eq_str xpir_eq_str
