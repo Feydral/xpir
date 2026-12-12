@@ -37,9 +37,11 @@ size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const XpirHas
     size_t i = key_hash & mask;
 
     while (slots[i].index != 0) {
-        const void* other = (const char*)entries + (slots[i].index - 1) * entry_size;
-        if (eq(other, key)) {
-            break;
+        if (slots[i].hash == key_hash) {
+            const void* other = (const char*)entries + (slots[i].index - 1) * entry_size;
+            if (eq(other, key)) {
+                break;
+            }
         }
         i = (i + 1) & mask;
     }
