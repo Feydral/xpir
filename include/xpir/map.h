@@ -22,7 +22,8 @@
 /// Initializer for an empty map using malloc. `hash` and `eq` work on pointers to keys.
 #define xpir_hashmap_init(hash, eq) xpir_hashmap_init_in((hash), (eq), nullptr)
 
-/// Like xpir_hashmap_init, but memory comes from `allocator`, which must outlive the map.
+/// Initializer for an empty map using malloc. `hash` and `eq` work on pointers to keys.
+/// `hash` may be simple, the map scrambles the result itself.
 #define xpir_hashmap_init_in(hash, eq, allocator) { nullptr, 0, 0, nullptr, 0, (allocator), (hash), (eq) }
 
 /// Frees the memory and empties the map. It keeps its allocator and can be reused.

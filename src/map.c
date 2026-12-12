@@ -3,6 +3,17 @@
 #include "xpir/map.h"
 #include "xpir/string.h"
 
+static size_t mix(uint64_t x) {
+    x += 0x9e3779b97f4a7c15u;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebu;
+    return (size_t)(x ^ (x >> 31));
+}
+
+static size_t home_slot(const void* key, size_t (*hash)(const void*), size_t mask) {
+    return mix(hash(key)) & mask;
+}
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator) {
     const Allocator* a = xpir_allocator_or_std(allocator);
     a->free(a->ctx, entries, capacity * entry_size);
@@ -11,7 +22,7 @@ void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, si
 
 size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
     size_t mask = slot_count - 1;
-    size_t i = hash(key) & mask;
+    size_t i = home_slot(key, hash, mask);
 
     while (slots[i] != 0) {
         const void* other = (const char*)entries + (slots[i] - 1) * entry_size;
@@ -85,7 +96,7 @@ bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t*
     }
 
     for (size_t i = (hole + 1) & mask; slots[i] != 0; i = (i + 1) & mask) {
-        size_t home = hash((const char*)entries + (slots[i] - 1) * entry_size) & mask;
+        size_t home = home_slot((const char*)entries + (slots[i] - 1) * entry_size, hash, mask);
         if (((i - home) & mask) >= ((i - hole) & mask)) {
             slots[hole] = slots[i];
             hole = i;
@@ -161,13 +172,6 @@ size_t xpir_hash_string(const void* key) {
 
 bool xpir_eq_string(const void* a, const void* b) {
     return xpir_str_eq(xpir_str_from_string(a), xpir_str_from_string(b));
-}
-
-static size_t mix(uint64_t x) {
-    x += 0x9e3779b97f4a7c15u;
-    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9u;
-    x = (x ^ (x >> 27)) * 0x94d049bb133111ebu;
-    return (size_t)(x ^ (x >> 31));
 }
 
 #define DEFINE_INT_KEY_FUNCTIONS(name, type) \
