@@ -91,23 +91,23 @@
 /// Keeps only the entries for which `keep` is true, `it` points to the current entry.
 /// The order of the kept entries stays the same. Does not free what removed keys and values own.
 ///     xpir_hashmap_retain(&counts, e, e->value > 1);
-#define xpir_hashmap_retain(m, it, keep) do { \
-    size_t xpir_old_ = (m)->len; \
-    size_t xpir_kept_ = 0; \
-    for (size_t xpir_i_ = 0; xpir_i_ < xpir_old_; xpir_i_++) { \
-        typeof(*(m)->entries)* it = (m)->entries + xpir_i_; \
-        if (keep) { \
-            if (xpir_kept_ != xpir_i_) { \
-                (m)->entries[xpir_kept_] = *it; \
-            } \
-            xpir_kept_++; \
-        } \
-    } \
-    (m)->len = xpir_kept_; \
-    if (xpir_kept_ != xpir_old_) { \
-        xpir_hashmap_reindex_((m)->entries, sizeof *(m)->entries, (m)->len, (m)->slots, (m)->slot_count, (m)->hash, (m)->eq); \
-    } \
-} while (0)
+#define xpir_hashmap_retain(m, it, keep) xpir_hashmap_drain_if(it, m, !(keep)) {}
+
+/// Removes every entry for which `remove_` is true and runs the block once for each removed
+/// entry, so it can free what the key and value own. `it` points to the current entry.
+/// The order of the kept entries stays the same. Don't `return` or `goto` out of the block.
+///     xpir_hashmap_drain_if(e, &prices, e->value < 0.6) { xpir_string_free(&e->key); }
+#define xpir_hashmap_drain_if(it, m, remove) \
+    for (size_t xpir_old_ = (m)->len, xpir_kept_ = 0, xpir_i_ = 0; \
+         xpir_i_ < xpir_old_ || ((m)->len = xpir_kept_, \
+             xpir_kept_ != xpir_old_ \
+                 ? xpir_hashmap_reindex_((m)->entries, sizeof *(m)->entries, (m)->len, (m)->slots, (m)->slot_count, (m)->hash, (m)->eq) \
+                 : (void)0, \
+             false); \
+         xpir_i_++) \
+        for (typeof(*(m)->entries)* it = (m)->entries + xpir_i_; \
+             it != nullptr && ((remove) || ((m)->entries[xpir_kept_++] = *it, false)); \
+             it = nullptr)
 
 /// The value of `key_`, which must be in the map (asserts).
 #define xpir_hashmap_at(m, key_) (*(typeof(&(m)->entries->value)) xpir_hashmap_check_(xpir_hashmap_get(m, key_)))
@@ -191,6 +191,8 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_contains(m, key) xpir_hashmap_contains(m, key)
 #define hashmap_is_empty(m) xpir_hashmap_is_empty(m)
 #define hashmap_clear(m) xpir_hashmap_clear(m)
+#define hashmap_retain(m, it, keep) xpir_hashmap_retain(m, it, keep)
+#define hashmap_drain_if(it, m, remove) xpir_hashmap_drain_if(it, m, remove)
 #define hashmap_at(m, key) xpir_hashmap_at(m, key)
 #define hashmap_reserve(m, n) xpir_hashmap_reserve(m, n)
 #define hashmap_clone(m) xpir_hashmap_clone(m)
