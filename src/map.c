@@ -130,6 +130,14 @@ void xpir_hashmap_clear_(size_t* slots, size_t slot_count) {
     }
 }
 
+void xpir_hashmap_reindex_(const void* entries, size_t entry_size, size_t len, size_t* slots, size_t slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
+    xpir_hashmap_clear_(slots, slot_count);
+    for (size_t i = 0; i < len; i++) {
+        const void* key = (const char*)entries + i * entry_size;
+        slots[xpir_hashmap_probe_(entries, entry_size, slots, slot_count, key, hash, eq)] = i + 1;
+    }
+}
+
 void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t wanted, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator) {
     if (wanted <= *slot_count / 4 * 3) {
         return;

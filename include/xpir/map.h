@@ -88,6 +88,27 @@
 /// Removes all entries but keeps the memory. Does not free what the keys and values own.
 #define xpir_hashmap_clear(m) ((void)(xpir_hashmap_clear_((m)->slots, (m)->slot_count), (m)->len = 0))
 
+/// Keeps only the entries for which `keep` is true, `it` points to the current entry.
+/// The order of the kept entries stays the same. Does not free what removed keys and values own.
+///     xpir_hashmap_retain(&counts, e, e->value > 1);
+#define xpir_hashmap_retain(m, it, keep) do { \
+    size_t xpir_old_ = (m)->len; \
+    size_t xpir_kept_ = 0; \
+    for (size_t xpir_i_ = 0; xpir_i_ < xpir_old_; xpir_i_++) { \
+        typeof(*(m)->entries)* it = (m)->entries + xpir_i_; \
+        if (keep) { \
+            if (xpir_kept_ != xpir_i_) { \
+                (m)->entries[xpir_kept_] = *it; \
+            } \
+            xpir_kept_++; \
+        } \
+    } \
+    (m)->len = xpir_kept_; \
+    if (xpir_kept_ != xpir_old_) { \
+        xpir_hashmap_reindex_((m)->entries, sizeof *(m)->entries, (m)->len, (m)->slots, (m)->slot_count, (m)->hash, (m)->eq); \
+    } \
+} while (0)
+
 /// The value of `key_`, which must be in the map (asserts).
 #define xpir_hashmap_at(m, key_) (*(typeof(&(m)->entries->value)) xpir_hashmap_check_(xpir_hashmap_get(m, key_)))
 
@@ -128,6 +149,7 @@ static inline void* xpir_hashmap_or_(void* value, void* fallback) {
 }
 void* xpir_hashmap_entry_(void* entries, size_t entry_size, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted);
 void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t wanted, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
+void xpir_hashmap_reindex_(const void* entries, size_t entry_size, size_t len, size_t* slots, size_t slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 /// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
 /// Does not copy the keys, so the bytes must outlive the map.
