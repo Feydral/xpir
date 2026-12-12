@@ -194,7 +194,8 @@ bool xpir_eq_string(const void* a, const void* b) {
     size_t xpir_hash_##name(const void* key) { \
         type value; \
         memcpy(&value, key, sizeof value); \
-        return mix(value); \
+        uint64_t wide = value; \
+        return (size_t)(wide ^ (wide >> 32)); \
     } \
     bool xpir_eq_##name(const void* a, const void* b) { \
         return memcmp(a, b, sizeof(type)) == 0; \
