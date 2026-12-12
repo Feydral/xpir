@@ -52,7 +52,10 @@ void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, siz
     }
 }
 
-void* xpir_hashmap_entry_(void* entries, size_t entry_size, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted) {
+void* xpir_hashmap_entry_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted) {
+    char* entries;
+    memcpy(&entries, entries_ref, sizeof entries);
+
     size_t slot = 0;
     if (*slot_count != 0) {
         slot = xpir_hashmap_probe_(entries, entry_size, *slots, *slot_count, key, hash, eq);
@@ -60,11 +63,16 @@ void* xpir_hashmap_entry_(void* entries, size_t entry_size, size_t value_offset,
             if (inserted != nullptr) {
                 *inserted = false;
             }
-            return (char*)entries + ((*slots)[slot] - 1) * entry_size + value_offset;
+            return entries + ((*slots)[slot] - 1) * entry_size + value_offset;
         }
     }
 
-    char* entry = (char*)entries + *len * entry_size;
+    if (*len == *capacity) {
+        entries = xpir_vec_grow_(entries, capacity, *len + 1, entry_size, entry_align, allocator);
+        memcpy(entries_ref, &entries, sizeof entries);
+    }
+
+    char* entry = entries + *len * entry_size;
     memcpy(entry, key, key_size);
     memset(entry + key_size, 0, entry_size - key_size);
     (*len)++;

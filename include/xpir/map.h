@@ -67,13 +67,11 @@
 
 /// Pointer to the value of `key_`. Inserts it with a zeroed value if missing.
 /// Sets `*inserted` unless it is nullptr. The pointer is invalid after the next insert.
-#define xpir_hashmap_entry(m, key_, inserted) ((typeof(&(m)->entries->value)) ( \
-    (m)->len == (m)->capacity \
-        ? (void)((m)->entries = xpir_vec_grow_((m)->entries, &(m)->capacity, (m)->len + 1, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), (m)->allocator)) \
-        : (void)0, \
-    xpir_hashmap_entry_((m)->entries, sizeof *(m)->entries, offsetof(typeof(*(m)->entries), value), sizeof (m)->entries->key, \
-        &(m)->len, &(m)->slots, &(m)->slot_count, &((typeof((m)->entries->key)[]){ (key_) })[0], \
-        (m)->hash, (m)->eq, (m)->allocator, (inserted))))
+#define xpir_hashmap_entry(m, key_, inserted) ((typeof(&(m)->entries->value)) xpir_hashmap_entry_( \
+    &(m)->entries, &(m)->capacity, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), \
+    offsetof(typeof(*(m)->entries), value), sizeof (m)->entries->key, \
+    &(m)->len, &(m)->slots, &(m)->slot_count, &((typeof((m)->entries->key)[]){ (key_) })[0], \
+    (m)->hash, (m)->eq, (m)->allocator, (inserted)))
 
 /// Loops over all entries, `it` points to the current one (`it->key`, `it->value`).
 /// Don't add or remove entries inside the loop.
@@ -147,7 +145,7 @@ static inline void* xpir_hashmap_check_(void* value) {
 static inline void* xpir_hashmap_or_(void* value, void* fallback) {
     return value != nullptr ? value : fallback;
 }
-void* xpir_hashmap_entry_(void* entries, size_t entry_size, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted);
+void* xpir_hashmap_entry_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted);
 void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t wanted, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
 void xpir_hashmap_reindex_(const void* entries, size_t entry_size, size_t len, size_t* slots, size_t slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
