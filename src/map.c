@@ -103,6 +103,15 @@ void* xpir_hashmap_entry_(void* entries_ref, size_t* capacity, size_t entry_size
     return entry + value_offset;
 }
 
+bool xpir_hashmap_try_insert_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, XpirHashSlot** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, const void* value, size_t value_size) {
+    bool inserted;
+    void* slot = xpir_hashmap_entry_(entries_ref, capacity, entry_size, entry_align, value_offset, key_size, len, slots, slot_count, key, hash, eq, allocator, &inserted);
+    if (inserted) {
+        memcpy(slot, value, value_size);
+    }
+    return inserted;
+}
+
 bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, XpirHashSlot* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), void* out) {
     if (slot_count == 0) {
         return false;
