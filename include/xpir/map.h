@@ -6,13 +6,20 @@
 #include "xpir/vec.h"
 #include "xpir/allocator.h"
 
+/// One slot of the index. `index` is the entry position plus one (0 means empty),
+/// `hash` the scrambled hash of its key.
+typedef struct {
+    uint32_t index;
+    uint32_t hash;
+} XpirHashSlot;
+
 /// Hash map from `K` to `V`. Create it with xpir_hashmap_init or xpir_hashmap_init_in.
 /// `K` and `V` must each be a single name, like `T` in xpir_vec.
 #define xpir_hashmap(K, V) struct xpir_hashmap_##K##_##V { \
     struct xpir_hashmap_entry_##K##_##V { K key; V value; }* entries; \
     size_t len; \
     size_t capacity; \
-    size_t* slots; \
+    XpirHashSlot* slots; \
     size_t slot_count; \
     const Allocator* allocator; \
     size_t (*hash)(const void* key); \
@@ -126,18 +133,21 @@
     .entries = xpir_vec_dup_((m)->entries, (m)->len, sizeof *(m)->entries, alignof(typeof(*(m)->entries)), (m)->allocator), \
     .len = (m)->len, \
     .capacity = (m)->len, \
-    .slots = xpir_vec_dup_((m)->slots, (m)->slot_count, sizeof *(m)->slots, alignof(size_t), (m)->allocator), \
+    .slots = xpir_vec_dup_((m)->slots, (m)->slot_count, sizeof *(m)->slots, alignof(XpirHashSlot), (m)->allocator), \
     .slot_count = (m)->slot_count, \
     .allocator = (m)->allocator, \
     .hash = (m)->hash, \
     .eq = (m)->eq })
 
-void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, size_t* slots, size_t slot_count, const Allocator* allocator);
-size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
-void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
-bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), void* out);
-void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const size_t* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
-void xpir_hashmap_clear_(size_t* slots, size_t slot_count);
+void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, XpirHashSlot* slots, size_t slot_count, const Allocator* allocator);
+size_t xpir_hashmap_probe_(const void* entries, size_t entry_size, const XpirHashSlot* slots, size_t slot_count, const void* key, uint32_t key_hash, bool (*eq)(const void*, const void*));
+void xpir_hashmap_index_(const void* entries, size_t entry_size, size_t len, XpirHashSlot** slots, size_t* slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
+bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, XpirHashSlot* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), void* out);
+void* xpir_hashmap_get_(void* entries, size_t entry_size, size_t value_offset, const XpirHashSlot* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+void xpir_hashmap_clear_(XpirHashSlot* slots, size_t slot_count);
+void xpir_hashmap_reindex_(const void* entries, size_t entry_size, size_t len, XpirHashSlot* slots, size_t slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
+void* xpir_hashmap_entry_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, XpirHashSlot** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted);
+void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t len, XpirHashSlot** slots, size_t* slot_count, size_t wanted, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
 static inline void* xpir_hashmap_check_(void* value) {
     assert(value != nullptr);
     return value;
@@ -145,9 +155,6 @@ static inline void* xpir_hashmap_check_(void* value) {
 static inline void* xpir_hashmap_or_(void* value, void* fallback) {
     return value != nullptr ? value : fallback;
 }
-void* xpir_hashmap_entry_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, size_t** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, bool* inserted);
-void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t len, size_t** slots, size_t* slot_count, size_t wanted, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator);
-void xpir_hashmap_reindex_(const void* entries, size_t entry_size, size_t len, size_t* slots, size_t slot_count, size_t (*hash)(const void*), bool (*eq)(const void*, const void*));
 
 /// Ready-made `hash` and `eq` for xpir_hashmap_init, they take pointers to keys.
 /// Does not copy the keys, so the bytes must outlive the map.
