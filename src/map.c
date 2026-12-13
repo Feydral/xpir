@@ -180,6 +180,16 @@ void xpir_hashmap_reserve_slots_(const void* entries, size_t entry_size, size_t 
     fill_slots(entries, entry_size, 0, len, *slots, *slot_count, hash, eq);
 }
 
+bool xpir_hashmap_replace_(void* entries_ref, size_t* capacity, size_t entry_size, size_t entry_align, size_t value_offset, size_t key_size, size_t* len, XpirHashSlot** slots, size_t* slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*), const Allocator* allocator, const void* value, size_t value_size, void* old) {
+    bool inserted;
+    void* slot = xpir_hashmap_entry_(entries_ref, capacity, entry_size, entry_align, value_offset, key_size, len, slots, slot_count, key, hash, eq, allocator, &inserted);
+    if (!inserted && old != nullptr) {
+        memcpy(old, slot, value_size);
+    }
+    memcpy(slot, value, value_size);
+    return !inserted;
+}
+
 size_t xpir_hash_str(const void* key) {
     const Str* str = key;
     uint64_t hash = 14695981039346656037u;
