@@ -26,6 +26,18 @@ static void reset_slots(XpirHashSlot** slots, size_t* slot_count, size_t new_cou
     *slot_count = new_count;
 }
 
+static void erase_slot(XpirHashSlot* slots, size_t slot_count, size_t hole) {
+    size_t mask = slot_count - 1;
+    for (size_t i = (hole + 1) & mask; slots[i].index != 0; i = (i + 1) & mask) {
+        size_t home = slots[i].hash & mask;
+        if (((i - home) & mask) >= ((i - hole) & mask)) {
+            slots[hole] = slots[i];
+            hole = i;
+        }
+    }
+    slots[hole] = (XpirHashSlot){};
+}
+
 void xpir_hashmap_release_(void* entries, size_t capacity, size_t entry_size, XpirHashSlot* slots, size_t slot_count, const Allocator* allocator) {
     const Allocator* a = xpir_allocator_or_std(allocator);
     a->free(a->ctx, entries, capacity * entry_size);
@@ -134,7 +146,7 @@ bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, XpirHas
             hole = i;
         }
     }
-    slots[hole] = (XpirHashSlot){};
+    erase_slot(slots, slot_count, hole);
 
     size_t last = --*len;
     if (index != last) {
@@ -142,6 +154,29 @@ bool xpir_hashmap_remove_(void* entries, size_t entry_size, size_t* len, XpirHas
         size_t moved_slot = xpir_hashmap_probe_(entries, entry_size, slots, slot_count, moved, hash_key(moved, hash), eq);
         slots[moved_slot].index = (uint32_t)(index + 1);
         memcpy((char*)entries + index * entry_size, moved, entry_size);
+    }
+    return true;
+}
+
+bool xpir_hashmap_shift_remove_(void* entries, size_t entry_size, size_t* len, XpirHashSlot* slots, size_t slot_count, const void* key, size_t (*hash)(const void*), bool (*eq)(const void*, const void*)) {
+    if (slot_count == 0) {
+        return false;
+    }
+    size_t slot = xpir_hashmap_probe_(entries, entry_size, slots, slot_count, key, hash_key(key, hash), eq);
+    if (slots[slot].index == 0) {
+        return false;
+    }
+    uint32_t index = slots[slot].index - 1;
+
+    erase_slot(slots, slot_count, slot);
+    char* base = entries;
+    memmove(base + (size_t)index * entry_size, base + ((size_t)index + 1) * entry_size, (*len - index - 1) * entry_size);
+    (*len)--;
+
+    for (size_t i = 0; i < slot_count; i++) {
+        if (slots[i].index > index + 1) {
+            slots[i].index--;
+        }
     }
     return true;
 }
