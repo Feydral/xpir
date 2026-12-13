@@ -102,6 +102,13 @@ typedef struct {
     &(m)->len, &(m)->slots, &(m)->slot_count, &((typeof((m)->entries->key)[]){ (key_) })[0], \
     (m)->hash, (m)->eq, (m)->allocator, (inserted)))
 
+/// Returns a pointer to the whole entry of `key_`, or nullptr if it is not there.
+/// Don't change `key` through it. The pointer is invalid after the next insert or remove.
+///     auto e = xpir_hashmap_get_entry(&names, id);
+#define xpir_hashmap_get_entry(m, key_) ((typeof((m)->entries)) xpir_hashmap_get_( \
+    (m)->entries, sizeof *(m)->entries, 0, (m)->slots, (m)->slot_count, \
+    &((typeof((m)->entries->key)[]){ (key_) })[0], (m)->hash, (m)->eq))
+
 /// Loops over all entries, `it` points to the current one (`it->key`, `it->value`).
 /// Don't add or remove entries inside the loop.
 #define xpir_hashmap_foreach(it, m) for (typeof(*(m)->entries)* it = (m)->entries; it && it < (m)->entries + (m)->len; it++)
@@ -218,6 +225,7 @@ bool xpir_eq_u64(const void* a, const void* b);
 #define hashmap_get(m, key) xpir_hashmap_get(m, key)
 #define hashmap_get_or(m, key, fallback) xpir_hashmap_get_or(m, key, fallback)
 #define hashmap_entry(m, key, inserted) xpir_hashmap_entry(m, key, inserted)
+#define hashmap_get_entry(m, key) xpir_hashmap_get_entry(m, key)
 #define hashmap_foreach(it, m) xpir_hashmap_foreach(it, m)
 #define hashmap_contains(m, key) xpir_hashmap_contains(m, key)
 #define hashmap_is_empty(m) xpir_hashmap_is_empty(m)
